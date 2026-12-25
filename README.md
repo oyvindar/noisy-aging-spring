@@ -6,9 +6,9 @@ weak the noise is.
 
 ![Two springs with the same fading stiffness. Without noise the last zero crossing is at t = 90. With random friction the crossings go on.](animations/two-springs.gif)
 
-*Both springs have stiffness $e^{-\sqrt t}$. At the end the stiffness has fallen by a factor
+Both springs have stiffness $e^{-\sqrt t}$. At the end the stiffness has fallen by a factor
 $10^{434}$, and the noisy spring still swings. Every swing is rescaled to the same height; the zero
-crossings are exact.*
+crossings are exact.
 
 Proofs: [paper/noisy-aging-spring.pdf](paper/noisy-aging-spring.pdf)
 
@@ -45,9 +45,9 @@ friction $\sigma^2/2$, and then the spring stops for every $p$.
 
 ![One hundred springs kicked at the threshold. The chance of never turning back starts at 1/e for each of them and ends at 0 or 1, while the average stays at 1/e.](animations/fair-game.gif)
 
-*Kick springs at $t^{\ast}$ and follow, for each one, the chance that it never turns back. This chance
+Kick springs at $t^{\ast}$ and follow, for each one, the chance that it never turns back. This chance
 is a fair game (a martingale), so the average stays at $1/e$. In the end it is 0 or 1 for every
-spring. So a share $1/e$ of them never turns back.*
+spring. So a share $1/e$ of them never turns back.
 
 ## Contents
 
