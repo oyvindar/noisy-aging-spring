@@ -17,8 +17,9 @@ def swing(p, eps, sigma, times, dt=0.02, seed=0, room=2000):
     x and x' come to differ by factors like 10**400, so the state is log|x|,
     d = log|x'/x| and the signs of x and x*x'.
 
-    Returns sign(x) and log|x| at `times`, the times of the zero crossings,
-    and the times of the turning points with log|x| there.
+    Samples sign(x) and log|x| on the first grid point at or after each
+    requested time. Zero and turning times refer to the numerical trajectory
+    and are recorded at the right endpoint of the step that detects them.
     """
     np.random.seed(seed)
     sign, logx = np.empty(len(times)), np.empty(len(times))
@@ -53,68 +54,112 @@ def swing(p, eps, sigma, times, dt=0.02, seed=0, room=2000):
     return sign, logx, zeros[:n_zeros], turns[:n_turns], peaks[:n_turns]
 
 
-@njit(parallel=True, cache=True)
-def share_never_turning(u, g=0.5, n=20000, dt=1e-3, seed=0):
-    """Kick n springs with p = 1 from x = 0 at scaled time u = eps*(t - t_star).
+def _step_count(duration, dt):
+    if not (dt > 0 and duration > 0):
+        raise ValueError("duration and dt must be positive")
+    steps = round(duration / dt)
+    if steps < 1 or not np.isclose(steps * dt, duration, rtol=1e-12, atol=1e-14):
+        raise ValueError("duration must be an integer multiple of dt")
+    return steps
 
-    Returns the share whose velocity never vanishes. The noise strength is
-    g = sigma**2/(4*eps); g = 1/2 is the case sigma**2 = 2*eps. The springs are
-    followed for 16 time units after max(u, 0). For g <= 1/2 the share is then
-    right to about 0.001.
+
+@njit(parallel=True, cache=True)
+def _kicks(u, g, n, dt, seed, output_steps, probabilities):
+    """Track W = x/x' up to the first turn. Store that event separately
+    from N so numerical underflow of a tiny probability cannot count as a turn.
+    Times use s = eps*(t - t_star). A turn step of steps+1 means censored.
     """
-    steps = int((16 - min(u, 0.0)) / dt)
+    steps = output_steps[-1]
     kick = 2 * np.sqrt(g * dt)
     omega = np.exp(-0.5 * (u + (np.arange(steps) + 0.5) * dt))
     c, s = np.cos(omega * dt), np.sin(omega * dt)
-    never = np.zeros(n)
-    for i in prange(n):
-        np.random.seed(seed * 1000003 + i)
-        w = 0.0  # x/x', infinite at a turning point
-        for j in range(steps):
-            grow_v = c[j] - w * omega[j] * s[j]
-            if grow_v <= 0:
-                break
-            w = (w * c[j] + s[j] / omega[j]) / grow_v
-            w *= np.exp(kick * np.random.standard_normal())
-        else:
-            never[i] = 1
-    return never.mean()
-
-
-@njit(parallel=True, cache=True)
-def fair_game(n, s_max, steps_out, dt=1e-3, seed=0):
-    """Chance of never turning back, given the past, for n springs kicked at
-    t_star (p = 1, sigma**2 = 2*eps). Row i holds spring i at `steps_out + 1`
-    equally spaced scaled times from 0 to s_max; 0 means it has turned back.
-    """
-    every = int(round(s_max / steps_out / dt))
-    kick = np.sqrt(2 * dt)
-    chance = np.zeros((n, steps_out + 1))
-    chance[:, 0] = np.exp(-1.0)
+    turn_step = np.full(n, steps + 1, dtype=np.int64)
     for i in prange(n):
         np.random.seed(seed * 1000003 + i)
         w = 0.0
-        for j in range(every * steps_out):
-            omega = np.exp(-0.5 * (j + 0.5) * dt)
-            c, s = np.cos(omega * dt), np.sin(omega * dt)
-            grow_v = c - w * omega * s
+        col = 1
+        for j in range(steps):
+            grow_v = c[j] - w * omega[j] * s[j]
             if grow_v <= 0:
+                turn_step[i] = j + 1
                 break
-            w = (w * c + s / omega) / grow_v
+            w = (w * c[j] + s[j] / omega[j]) / grow_v
             w *= np.exp(kick * np.random.standard_normal())
-            if (j + 1) % every == 0:
-                chance[i, (j + 1) // every] = np.exp(-np.exp(-(j + 1) * dt) * (1 + w))
-    return chance
+            if probabilities.shape[1] and j + 1 == output_steps[col]:
+                probabilities[i, col] = np.exp(-np.exp(-(u + (j + 1) * dt)) * (1 + w))
+                col += 1
+    return turn_step
+
+
+def share_still_going(u, g=0.5, n=20000, dt=1e-3, seed=0, horizon=32.0):
+    """Fraction without a turn by scaled time max(u, 0) + horizon, for p=1."""
+    steps = _step_count(horizon - min(u, 0.0), dt)
+    turn = _kicks(u, g, n, dt, seed, np.array([0, steps]), np.empty((n, 0)))
+    return np.mean(turn > steps)
+
+
+def share_never_turning(u, g=0.5, n=20000, dt=1e-3, seed=0):
+    """Compatibility wrapper for the original finite horizon of 16."""
+    return share_still_going(u, g, n, dt, seed, horizon=16.0)
+
+
+def fair_game_paths(n, s_max, steps_out, dt=1e-3, seed=0, *, return_turn_indices=False):
+    """At p=1 and g=1/2 kick at t_star. Return actual grid times, conditional
+    probabilities, and the fraction with positive velocity up to each time.
+    The last observation is at s_max even if the output strides differ.
+    With return_turn_indices=True also give the first output index at or
+    after each turn (the number of observations if no turn was seen).
+    """
+    steps = _step_count(s_max, dt)
+    if not 1 <= steps_out <= steps:
+        raise ValueError("use between 1 and the number of integration steps")
+    grid = np.rint(np.linspace(0, steps, steps_out + 1)).astype(np.int64)
+    chance = np.zeros((n, grid.size))
+    chance[:, 0] = np.exp(-1.0)
+    turn = _kicks(0.0, 0.5, n, dt, seed, grid, chance)
+    turned = np.searchsorted(np.sort(turn), grid, side="right")
+    result = grid * dt, chance, (n - turned) / n
+    if return_turn_indices:
+        return (*result, np.searchsorted(grid, turn))
+    return result
+
+
+def fair_game(n, s_max, steps_out, dt=1e-3, seed=0):
+    """Return the martingale samples. Use fair_game_paths for the time grid."""
+    return fair_game_paths(n, s_max, steps_out, dt, seed)[1]
+
+
+def late_kick(a=20.0, duration=1000.0, p=0.75, eps=1.0, sigma=1.0, dt=0.01, seed=3):
+    """Trace a unit kick until the first turn or the requested horizon.
+
+    The integrating factor is relative to the kick, so M(a)=1. Track the
+    logarithms of velocity and weighted velocity to see both on the same plot.
+    """
+    steps = _step_count(duration, dt)
+    t = a + np.arange(steps + 1) * dt
+    inc = sigma * np.sqrt(dt) * np.random.default_rng(seed).standard_normal(steps)
+    omega = np.exp(-0.5 * eps * (t[:-1] + 0.5 * dt)**p)
+    c = np.cos(omega * dt)
+    s = dt * np.sinc(omega * dt / np.pi)
+    log_y = np.zeros(steps + 1)
+    w = 0.0
+    for j in range(steps):
+        factor = c[j] - w * omega[j]**2 * s[j]
+        if factor <= 0:
+            return t[:j+1], log_y[:j+1] - np.r_[0., inc[:j].cumsum()], log_y[:j+1]
+        w = (w * c[j] + s[j]) * np.exp(inc[j]) / factor
+        log_y[j+1] = log_y[j] + np.log(factor)
+    return t, log_y - np.r_[0., inc.cumsum()], log_y
 
 
 @njit(parallel=True, cache=True)
 def point_of_no_return(n, p, L, g, s_max, dt=2e-3, seed=0):
-    """Last time from which a kicked spring still turns back, for general p.
+    """Approximate the threshold between turning and nonturning kicks for p>1/2.
 
     Time is scaled by the ageing rate at the moment t0 where that rate equals
-    the frequency: s = p*eps*t0**(p-1)*(t - t0), and L = eps*t0**p. This point
-    is the last zero of the bounded solution, found by stepping backwards from
-    s_max with r = x'/x.
+    the frequency: s = p*eps*t0**(p-1)*(t - t0), and L = eps*t0**p. We use the last zero of a solution
+    with x'(s_max)=0, integrating backwards with r = x'/x.
+    If no zero occurs in the simulated window, return its lower endpoint.
     """
     s_min = max(-14.0, -0.98 * p * L)
     steps = int((s_max - s_min) / dt)

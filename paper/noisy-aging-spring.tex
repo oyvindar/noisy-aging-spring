@@ -5,8 +5,12 @@
 \usepackage[a4paper,margin=2.6cm]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{graphicx,booktabs,microtype,xcolor}
+\definecolor{ink}{HTML}{142E42}
+\definecolor{navy}{HTML}{17568E}
 \usepackage[colorlinks=true,allcolors=blue!60!black]{hyperref}
 
+\hypersetup{pdftitle={Random friction can keep an aging spring swinging forever},
+ pdfauthor={\O yvind Andr\'e Roth},urlcolor=navy,linkcolor=navy,citecolor=navy}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \theoremstyle{remark}
@@ -26,12 +30,14 @@
 \maketitle
 
 \begin{abstract}\noindent
-The aging spring $x''+e^{-\eps t^p}x=0$ stops swinging for every $p>0$. We add friction that is white noise with mean
-zero, in the Stratonovich sense. With probability one, the spring then swings forever if and only if $p\le\frac12$,
-however weak the noise is. For $p=1$ and one special noise strength, the last moment from which a kicked spring can still
-turn back has an exact Gumbel distribution. Up to a linear change of scale, minus the logarithm of the smallest singular
-value of a square complex Gaussian matrix has the same law. Renormalization explains the role of $p$. The noise at a
-given moment is marginal at $p=1$, and the accumulated noise is marginal at $p=\frac12$.
+A spring with stiffness $e^{-\eps t^p}$ crosses equilibrium only finitely often for every $p>0$.
+What if the friction fluctuates around zero? With Stratonovich white noise of any positive strength,
+every nonzero solution crosses equilibrium infinitely often almost surely exactly when $p\le 1/2$.
+For fractional Brownian driving the threshold is the Hurst index $H$.
+Two noise scales explain why local fluctuations can grow in relative importance even when oscillations cease.
+At $p=1$ and $\sigma^2=2\eps$, the threshold between early and late kicks is a Gumbel variable
+after an affine change of scale and censoring at zero. For $p>H$, a sufficiently late kick sends
+the mass in one direction with speed arbitrarily close to zero and arbitrarily large.
 \end{abstract}
 
 \section{A noisy aging spring}
@@ -40,14 +46,15 @@ Krisner and Troy \cite{KT} study the aging spring
 \begin{equation}\label{eq:quiet}
  x''+e^{-\eps t^p}x=0,\qquad t\ge0,\quad \eps,p>0 .
 \end{equation}
-For every $p>0$, each nonzero solution has finitely many zeros: the spring stops swinging. In December 2026 Steven
-Strogatz challenged people to study \eqref{eq:quiet} with renormalization \cite{Strogatz}, and several answers are online
-\cite{Leander,Yalinewich,Long}. They treat springs without randomness. Here we let the friction be random with mean zero,
+Every nonzero solution of \eqref{eq:quiet} has finitely many zeros. In a challenge about this model,
+Steven Strogatz asked how renormalization could explain its time scales and transitions \cite{Strogatz}.
+Several responses treat the deterministic spring \cite{Leander,Yalinewich,Long}. We ask how robust
+the end of oscillations is to a change in the friction. Consider
 \begin{equation}\label{eq:noisy}
  x''+\sigma\,\xi(t)\,x'+e^{-\eps t^p}x=0,\qquad \sigma>0,
 \end{equation}
-where $\xi$ is white noise. The friction coefficient is negative as often as it is positive, so the noise sometimes
-pumps energy into the spring.
+where $\xi$ is centered white noise. On any fixed time interval its integral has either sign
+with equal probability. This model allows energy input as well as dissipation.
 
 Let $B$ be the integral of $\xi$, a standard Brownian motion, and put
 \[
@@ -76,11 +83,19 @@ The reason is simple. Up to time $t$ the noise changes $\ln M$ by about $\sigma\
 $\eps t^p$. For $p<\frac12$ the noise wins again and again. For $p=\frac12$ both are of the order $\sqrt t$, and the rare
 large values of $B$ decide.
 
-For $p>\frac12$ there is a random time $T\in[0,\infty)$, the \emph{point of no return}: the spring turns back if it is
-kicked before $T$, and never turns back if it is kicked after $T$ (Lemma~\ref{lem:criteria}). Without noise, Krisner and
-Troy \cite{KT} showed that a spring kicked after $t^*$ does not turn back, where
-$\int_{t^*}^\infty(\eta-t^*)\,k(\eta)\,d\eta=1$, if $\eps$ is small enough for such a time to exist. For $p=1$ this gives
-$t^*=\frac2\eps\ln\frac1\eps$ when $\eps\le1$.
+For $p>H$ fix a single noise path and vary the time of the kick. Define
+\[
+ T=\inf\{a\ge0:\ \text{the spring kicked at }a\text{ never turns back}\}.
+\]
+Almost surely $T$ is finite. Kicks before $T$ turn back, whereas kicks after $T$ never do
+(Lemma~\ref{lem:criteria}). The threshold concerns a family of initial conditions.
+The last zero of one trajectory can occur later. For example, a sufficiently late kick
+itself starts at a zero.
+
+Without noise, Krisner and Troy \cite{KT} give a sufficient bound $t^*$ for a kick to avoid a turn.
+It solves $\int_{t^*}^\infty(\eta-t^*)k(\eta)\,d\eta=1$ when such a bound exists.
+For $p=1$ and $\eps\le1$ this gives $t^*=(2/\eps)\ln(1/\eps)$.
+We now take $B$ to be ordinary Brownian motion.
 
 \begin{theorem}[Exact law]\label{thm:law}
 Let $p=1$, $\sigma^2=2\eps$ and $t^*=\frac2\eps\ln\frac1\eps$. Then
@@ -89,50 +104,72 @@ Let $p=1$, $\sigma^2=2\eps$ and $t^*=\frac2\eps\ln\frac1\eps$. Then
 \end{equation}
 \end{theorem}
 
-Apart from the cut-off at $t=0$, this is a Gumbel distribution. If $\eps\le1$, the probability that a spring kicked
-exactly at $t^*$ never turns back is $1/e$. The same law appears for random matrices. Let $s_n$ be the smallest singular
-value of an $n\times n$ matrix with independent complex Gaussian entries $a_{ij}$ with mean zero and $\EE\abs{a_{ij}}^2=1$.
-Then $\PP(n s_n^2>a)=e^{-a}$ for every $n$ \cite{Edelman}, so $-\ln(ns_n^2)$ has the distribution function
-$\exp(-e^{-u})$. This is no coincidence. For $p=1$, a spring kicked at time $a$ satisfies, in the time $\eps(t-a)$, the
-eigenvalue equation of the stochastic Bessel operator, with eigenvalue $k(a)/\eps^2$. Ram\'irez and Rider \cite{RR} proved
-that this operator describes the smallest eigenvalues of large random matrices. Other noise strengths correspond to
-other values of Dyson's index, $\beta=4\eps/\sigma^2$.
+For a standard Gumbel variable $G$ the precise statement is
+\[
+ T\ \overset{d}{=}\ \max\{0,t^*+G/\eps\},\qquad
+ \PP(T=0)=e^{-1/\eps^2}.
+\]
+All probability below zero is placed at zero. If $\eps\le1$, a kick at $t^*$ never turns
+back with probability $1/e$. When $\eps>1$, the negative $t^*$ is only a centering constant.
+
+The same $G$ has a random-matrix interpretation. If $s_n$ is the smallest singular value of an
+$n\times n$ matrix with independent standard circular complex Gaussian entries
+($\EE|a_{ij}|^2=1$), then $\PP(ns_n^2>z)=e^{-z}$ for $z\ge0$ \cite{Edelman}.
+Thus $-\ln(ns_n^2)$ has the law of $G$ for every $n$.
+Section~\ref{sec:remarks} describes the stochastic Bessel operator behind this identity.
 
 \begin{figure}[t]
  \centering
  \includegraphics[width=\textwidth]{threshold-and-law.png}
- \caption{Left: the chance that a spring kicked at time $t$ never turns back, for $p=1$ and $\sigma^2=2\eps$. Dots:
- $20\,000$ simulated springs each, with $95\%$ intervals. Squares: the law of $-\ln(ns_n^2)$ from $20\,000$ complex
- $40\times40$ matrices. Curve: \eqref{eq:gumbel}. Without noise the chance jumps from $0$ to $1$. Right: zeros of
- springs started from $x=1$, $x'=0$, with $\eps=1$ and $\sigma=2$. The top row of each group has no noise.}
+ \caption{A. The curve gives the probability of never turning for $u=\eps(t-t^*)$.
+ Dots show the fraction still going at scaled time $\max(u,0)+32$, with pointwise $95\%$
+ Wilson intervals. Squares show the empirical distribution of $-\ln(40s_{40}^2)$.
+ The dashed step is the deterministic cutoff. One may take $\eps=0.1$ so that all plotted
+ kick times are physical. B. Each tick marks a simulated zero for $x(0)=1$, $x'(0)=0$,
+ $\eps=1$. Each group shows a frictionless spring above six noisy ones.}
  \label{fig:main}
 \end{figure}
 
 \section{Renormalization}
 
-The stiffness decays at the rate $\kappa(t)=-k'/k=p\eps t^{p-1}$. Measured in units of this rate, the stiffness decays
-like $e^{-s}$ up to a curvature $\delta$, and the friction noise has strength $g$, where
+Write $\kappa(t)=-k'(t)/k(t)=p\eps t^{p-1}$ for $t>0$. The oscillation time scale is
+$1/\sqrt{k(t)}$, the local aging time is $1/\kappa(t)$ and Brownian friction accumulates
+order-one log fluctuations over time $1/\sigma^2$. To compare them, set $s=\kappa(t)(v-t)$
+at reference time $t$. In the new time coordinate the stiffness is
 \[
- \delta(t)=\frac{\kappa'}{\kappa^2}=\frac{p-1}{p\,\eps t^p},\qquad g(t)=\frac{\sigma^2}{4\kappa(t)} .
+ \frac{k(v)}{\kappa(t)^2}=A(t)\,K_t(s),\quad
+ A(t)=\frac{k(t)}{\kappa(t)^2},\qquad
+ K_t(s)=\frac{k(t+s/\kappa(t))}{k(t)} .
 \]
-Let $L=\eps t^p$, the logarithm of the stiffness lost so far. This is the renormalization scale, and
+The log of the integrating factor relative to $t$ now has the law of $2\sqrt{g(t)}B(s)$
+by Brownian scaling. Write
+\[
+ L=\eps t^p,\qquad
+ \delta=\frac{\kappa'}{\kappa^2}=\frac{p-1}{pL},\qquad
+ g=\frac{\sigma^2}{4\kappa}.
+\]
+On bounded $s$-intervals, $\ln K_t(s)=-s-\delta s^2/2+O(L^{-2})$ as $L\to\infty$.
+Since $dL/dt=\kappa$, changing the reference time gives
 \begin{equation}\label{eq:flow}
- \frac{dg}{dL}=-\delta g,\qquad \frac{d\delta}{dL}=-\frac{p}{p-1}\,\delta^2\qquad(p\ne1).
+ \frac{d\ln A}{dL}=-1-2\delta,\qquad\frac{dg}{dL}=-\delta g,\qquad \frac{d\delta}{dL}=-\frac{p}{p-1}\,\delta^2\qquad(p\ne1).
 \end{equation}
-The flow approaches the line $\delta=0$, which is the case $p=1$. Every point of this line is a fixed point, and $g=1/\beta$
-labels the random-matrix laws above. On the way there $g$ is proportional to $L^{-(p-1)/p}$. So the noise at a given
-moment is irrelevant for $p>1$, marginal for $p=1$ and relevant for $p<1$.
+For $p=1$ the normalized profile is exactly $e^{-s}$ and $g$ is constant. In the
+$(\delta,g)$ projection, $\delta=0$ is a line of fixed points. The amplitude $A$ still evolves.
+At fixed $\eps,\sigma$ we have $g\propto L^{(1-p)/p}$, so the local noise strength is
+irrelevant for $p>1$, marginal for $p=1$ and relevant for $p<1$.
 
-Relevant noise need not win. Whether the spring stops depends on the accumulated noise. Up to time $t$, $\ln M$ has the
-variance $\sigma^2t$. Compared with $L^2$ this is
+A different ratio compares the variance of $\ln M(t)$ accumulated since time zero with
+the squared drop in log stiffness:
 \[
- h(t)=\frac{\sigma^2t}{L^2},\qquad\text{which is proportional to } L^{-(2p-1)/p} .
+ h(t)=\frac{\sigma^2 t}{L^2}=\frac{4pg}{L}\ \propto\ L^{(1-2p)/p}.
 \]
-The accumulated noise is irrelevant for $p>\frac12$, marginal for $p=\frac12$ and relevant for $p<\frac12$. This is the
-threshold in Theorem~\ref{thm:threshold}.
+For $1/2<p<1$, $g$ grows while $h$ shrinks. At $p=3/4$, increasing time by a factor of
+$10^4$ multiplies $g$ by ten and divides $h$ by a hundred (Figure~\ref{fig:scales}).
+With fractional Brownian driving, $\sigma^2t^{2H}/L^2$ is marginal at $p=H$.
+The iterated logarithm law decides the borderline case in Theorem~\ref{thm:threshold}.
 
-What decides the end of the motion is the noise at the last time $t_0$ when the aging rate equals the frequency,
-$\kappa(t_0)^2=k(t_0)$. Such a time exists if $\eps$ is small. For $p=1$ it is $t_0=t^*$.
+For small $\eps$, let $t_0$ be the last time $A=1$, when the aging rate equals the
+frequency. For $p=1$ this gives $t_0=t^*$. The following limit uses Brownian friction.
 
 \begin{theorem}[Universality]\label{thm:universal}
 Let $p>\frac12$. Let $\eps\to0$, and let $\sigma$ depend on $\eps$ so that $g(t_0)\to g_0\in[0,\infty)$. Then
@@ -140,9 +177,22 @@ $\kappa(t_0)(T-t_0)$ converges in distribution to a law that depends on $g_0$ bu
 distribution function is $\exp(-e^{-u})$.
 \end{theorem}
 
+This is a joint limit. Since $\kappa(t_0)=e^{-L_0/2}$ with $L_0=\eps t_0^p\to\infty$,
+fixed $\sigma>0$ would give $g(t_0)\to\infty$, outside the theorem.
+
 For $g_0=0$ the limit is the constant $\ln(4/j_{0,1}^2)$, where $j_{0,1}\approx2.405$ is the first zero of the Bessel
 function $J_0$. Indeed, $J_0(2e^{-s/2})$ is the bounded solution of $x''+e^{-s}x=0$, and the limit is its last zero. This
 is the Bessel limit of the spring without noise, which is found in \cite{Leander,Long}.
+
+\begin{figure}[tb]
+ \centering
+ \includegraphics[width=\textwidth]{scales-and-speed.png}
+ \caption{A. Relative local and accumulated noise at $p=3/4$, each divided by its value
+ at $t=1$. B. A unit kick at $t=20$ for $p=3/4$, $\eps=\sigma=1$. In this sample
+ the velocity stays positive throughout the simulated window. The base-ten logarithm of the
+ speed crosses zero whenever the speed crosses one. The weighted speed uses $M(20)=1$.}
+ \label{fig:scales}
+\end{figure}
 
 \section{Proofs}
 
@@ -178,6 +228,10 @@ growing and never turns back.
 We use two facts about fractional Brownian motion, which hold with probability one. The law of the iterated logarithm
 \cite{Arcones} says that $\limsup_{t\to\infty}B(t)/\bigl(t^H\sqrt{2\ln\ln t}\,\bigr)=1$, and the same for $-B$. Moreover
 $\sup_{0\le s\le1}\abs{B(t+s)-B(t)}=O(\sqrt{\ln t}\,)$.
+Indeed, $U_n=\sup_{0\le v\le2}|B(n+v)-B(n)|$ has the law of $U_0$ by stationary increments.
+The Gaussian supremum bound gives $\PP(U_0>z)\le C e^{-cz^2}$ for $z$ large.
+Borel--Cantelli gives $U_n=O(\sqrt{\ln n})$, and for $n\le t<n+1$ the required
+supremum is at most $2U_n$.
 
 Let $p\le H$. There are arbitrarily late times $t$ with $B(t)\ge\frac12t^H\sqrt{2\ln\ln t}$, and then
 \[
@@ -206,18 +260,23 @@ With $k'=-\eps k$, It\^o's formula gives
  \frac{dN}{N}=\Bigl[\frac k\eps+kW-\frac k\eps\,(1+\eps W+kW^2)+\frac12\,\frac{k^2}{\eps^2}\,2\eps W^2\Bigr]dt-\frac{\sigma}{\eps}\,kW\,dB
  =-\frac{\sigma}{\eps}\,kW\,dB .
 \]
-So $N$ is a martingale with values in $(0,1)$. When the spring turns back, $W\to\infty$ and $N\to0$; we set $N=0$ from then
-on. Hence $N_t$ converges to a limit $N_\infty$, and $\EE N_\infty=N_a=e^{-k(a)/\eps^2}$.
+At a finite turn, $W\to\infty$ and $N\to0$. Extend $N$ by zero from that time on.
+Stopping first at $W=m$ gives bounded martingales. Dominated convergence as $m\to\infty$
+makes the extended process a bounded martingale, so $\EE N_\infty=N_a=e^{-k(a)/\eps^2}$.
 
 We claim that almost surely $N_\infty=1$ if $\tau=\infty$. Then
 \[
  \PP(\tau=\infty)=\EE N_\infty=e^{-k(a)/\eps^2}=\exp\bigl(-e^{-\eps(a-t^*)}\bigr).
 \]
-By the definition of $T$, the event $\{\tau=\infty\}$ contains $\{T<a\}$ and is contained in $\{T\le a\}$. Since the right
-side is continuous in $a$, this proves \eqref{eq:gumbel}.
+The event that a kick at $a$ never turns is contained in $\{T\le a\}$, which in turn
+implies that a kick at $a+\eta$ never turns for every $\eta>0$. Letting $\eta\downarrow0$
+gives \eqref{eq:gumbel}, including the atom at zero.
 
-To prove the claim, let $\tau=\infty$ and suppose first that $N_\infty>0$. Since $\ln N$ converges, the quadratic variation
-$\frac2\eps\int(kW)^2dt$ is finite. So $kW$ is arbitrarily small at arbitrarily late times. Because $k\to0$, it follows that
+To prove the claim, let $\tau=\infty$ and suppose first that $N_\infty>0$. Write $\ln(N/N_a)=U-\langle U\rangle/2$
+for the continuous local martingale $U=-\int_a^\cdot(\sigma/\eps)kW\,dB$ before the turn.
+If $\langle U\rangle$ diverged, $U/\langle U\rangle\to0$ by Brownian time change,
+forcing $N_\infty=0$. Thus $\langle U\rangle_\infty=(2/\eps)\int_a^\infty(kW)^2dt<\infty$.
+So $kW$ is arbitrarily small at arbitrarily late times. Because $k\to0$, it follows that
 $N_\infty=1$.
 
 Suppose next that $N_\infty=0$. Then $kW\to\infty$. Let $R$ be large and let $s$ be the first time when $kW=R$. The
@@ -225,9 +284,13 @@ process $Z=We^{-\sigma(B-B(s))}$ satisfies
 \[
  Z'=e^{-\sigma(B-B(s))}(1+kW^2)\ge k\,e^{\sigma(B-B(s))}Z^2,\qquad Z(s)=\frac{R}{k(s)} .
 \]
-With a probability that tends to $1$ as $R\to\infty$, both $k/k(s)$ and $e^{\sigma(B-B(s))}$ stay above $\frac9{10}$ on
-$[s,s+2/R]$. Then $Z'\ge\frac8{10}k(s)Z^2$, so $Z$ becomes infinite before the time $s+2/R$, and the spring turns back.
-Hence $\PP(\tau=\infty,\,N_\infty=0)$ is smaller than any positive number.
+On $\{s<\infty\}$ the strong Markov property at this first hitting time gives fresh Brownian
+increments. Conditionally on the past through $s$, the probability that $e^{\sigma(B-B(s))}$
+stays above $0.9$ throughout $[s,s+2/R]$ tends to one, uniformly in $s$.
+Also $k/k(s)\ge e^{-2\eps/R}>0.9$ for large $R$. Then $Z'\ge0.8k(s)Z^2$ forces a turn
+before $s+2/R$. The event $\{\tau=\infty,N_\infty=0\}$ requires every level $R$
+to be reached and this short-interval bound to fail. Its probability is therefore zero.
+Consequently $N_t=\PP(\tau=\infty\mid\mathcal F_t)$ for $t\ge a$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:universal}]
@@ -235,22 +298,26 @@ Put $s=\kappa(t_0)(t-t_0)$ and $L=\eps t_0^p$. In the time $s$, equation \eqref{
 \[
  M_L(s)=e^{2\sqrt{g(t_0)}\,B(s)},\qquad k_L(s)=\exp\Bigl(-L\Bigl[\Bigl(1+\frac{s}{pL}\Bigr)^{p}-1\Bigr]\Bigr),
 \]
-where $B$ is again a Brownian motion, now for $s\in\RR$ with $B(0)=0$. Let $T_L=\kappa(t_0)(T-t_0)$ be its point of no
+where we use a two-sided Brownian motion $B$ with $B(0)=0$, restricted to $s\ge-pL$.
+Here the new momentum is $M_L\,dx/ds$ and we divided out the original factor $M(t_0)$. Let $T_L=\kappa(t_0)(T-t_0)$ be its point of no
 return. The equation $\kappa(t_0)^2=k(t_0)$ reads $p^2\eps^{2/p}L^{2-2/p}=e^{-L}$. If $p<1$ and $\eps$ is small, it has two
 solutions, and $t_0$ belongs to the larger one. So $L\to\infty$ as $\eps\to0$, and $k_L(s)\to e^{-s}$ locally uniformly.
 The limit equation is the case $p=1$, $\eps=1$ on the whole line $s\in\RR$, with noise strength $g_0$. It does not depend on
 $p$. Let $T_\infty$ be its point of no return. It is finite with probability one: $T_\infty<\infty$ by
-Lemma~\ref{lem:criteria}(b), and $T_\infty>-\infty$ because the stiffness on $[u,u+1]$ is at least $e^{-u-1}$ while the law
-of the noise there does not depend on $u$, so that a spring kicked at $u$ turns back before $u+1$ with a probability that
-tends to $1$ as $u\to-\infty$.
+Lemma~\ref{lem:criteria}(b). For the other direction, set $m=\min M$, $K=\max M$
+on $[u,u+1]$. In the coordinate $r=\int_u^s M^{-1}$ the equation reads
+$x_{rr}+M^2 e^{-s}x=0$. The interval has length at least $1/K$ and the coefficient
+is at least $m^2 e^{-u-1}$. By Sturm comparison a kick turns within that interval
+if $(m/K)e^{-(u+1)/2}>\pi/2$. The law of $m/K>0$ is independent of $u$.
+Thus the probability of turning tends to one as $u\to-\infty$, and $T_\infty>-\infty$ almost surely.
 
-We use the same path $B$ for all $L$ and show that $T_L\to T_\infty$ in distribution. For $g_0=\frac12$ the claim then
+We use the same path $B$ for all $L$ and show that $T_L\to T_\infty$ almost surely under this coupling. For $g_0=\frac12$ the claim then
 follows from Theorem~\ref{thm:law} with $\eps=1$ and $t^*=0$, whose proof works for kicks at all real times.
 
 \emph{Uniform tails.} For $L\ge1$ and $s\ge0$ we have $k_L(s)\le\max(e^{-s},k_1(s))$. If $p\ge1$ this is Bernoulli's
 inequality, and if $p<1$ the exponent $L[(1+s/(pL))^p-1]$ increases with $L$. Since $p>\frac12$, the bound beats
 $e^{C\abs{B(s)}}$ for every $C$, by the law of the iterated logarithm. Choose $L_0\ge1$ so large that $g(t_0)\le g_0+1$ for
-$L\ge L_0$. Fix $u$ and let $S_L(s)=\int_u^s dv/M_L(v)$. Then
+$L\ge L_0$. For any fixed $u$, increase $L_0$ so $-pL_0<u$ and let $S_L(s)=\int_u^s dv/M_L(v)$. Then
 \[
  Q(r)=\sup_{L\ge L_0}\int_r^\infty\bigl(1+S_L\bigr)^2M_Lk_L\,ds\;\longrightarrow\;0\qquad(r\to\infty).
 \]
@@ -265,17 +332,78 @@ Q(r)$. So it stays positive, and the spring with large $L$ never turns back.
 \emph{The remaining case.} Suppose that the limit spring never turns back and $y(\infty)=0$. For a given path this
 happens for at most one $u$. Indeed, let $x_1,x_2$ be two such springs, kicked at $u_1<u_2$ with $y=1$, and let
 $S(s)=\int_{u_1}^s dv/M$. Their Wronskian $D=y_2x_1-x_2y_1$ is a positive constant. But $x_1$ and $x_2$ are at most $S$, so
-$x_1y_2\le S\int_s^\infty MkS\,dv\le\int_s^\infty S^2Mk\,dv\to0$, and in the same way $x_2y_1\to0$. By Fubini's theorem, the case has probability zero for almost every $u$.
+$x_1y_2\le S\int_s^\infty MkS\,dv\le\int_s^\infty S^2Mk\,dv\to0$, and in the same way $x_2y_1\to0$.
 
-So for almost every $u$, the probability that a spring kicked at $u$ never turns back converges to that of the limit
-spring. These probabilities lie between $\PP(T_L<u)$ and $\PP(T_L\le u)$, so $T_L\to T_\infty$ in distribution.
+For this path choose $u_-<T_\infty<u_+$ arbitrarily close to $T_\infty$ and
+avoid the possible exceptional kick. The kick at $u_-$ turns, whereas the kick at $u_+$
+never turns and has positive limiting momentum. Both conclusions persist for large $L$.
+By monotonicity, $u_-\le T_L\le u_+$. Hence $T_L\to T_\infty$ almost surely in this
+coupling, which proves the stated convergence in distribution.
 \end{proof}
+
+\section{After the last swing}\label{sec:motion}
+For the deterministic spring a sufficiently late kick gives a positive limiting speed \cite{KT}.
+With random friction the direction can stabilize even as the speed keeps fluctuating.
+Here $B=B_H$ is fractional Brownian motion, including ordinary Brownian motion when $H=1/2$.
+
+\begin{theorem}[Motion after oscillations cease]\label{thm:motion}
+Suppose $p>H$ and $\varepsilon,\sigma>0$. Almost surely, for every solution of
+$x'=y/M$, $y'=-Mkx$, there are constants $A,D$ depending on the path and the initial data such that
+\[
+ x(t)=A+D S(t)+o(1),\qquad y(t)=D+o(1).
+\]
+The bounded solutions form a one-dimensional space, given by $D=0$.
+For every other solution the velocity eventually has a fixed sign, yet
+\[
+ \liminf_{t\to\infty}|x'(t)|=0,\qquad \limsup_{t\to\infty}|x'(t)|=\infty.
+\]
+In particular, every kick strictly after $T$ has $D>0$.
+\end{theorem}
+\begin{proof}
+By the estimates in the proof of Theorem~\ref{thm:threshold}, almost surely $S(t)\to\infty$
+and $B_H$ is unbounded in both directions. For all large $t$,
+$\sigma |B_H(t)|\le\varepsilon t^p/4$, so $S(t)\le C(1+t)e^{\varepsilon t^p/4}$
+and $\int_0^\infty (1+S)^2 Mk\,dt<\infty$.
+
+Set $a=x-Sy$ and $b=y$. Direct differentiation gives
+\[
+ \binom{a}{b}'=Mk\begin{pmatrix}S&S^2\\-1&-S\end{pmatrix}\binom{a}{b}.
+\]
+The coefficient matrix is integrable. Gronwall's inequality bounds every solution,
+so its derivative is integrable and $(a,b)\to(A,D)$. The matrix has trace zero,
+so the fundamental matrix starting at the identity has determinant one even
+in the limit. Hence the map from initial data to $(A,D)$ is invertible. Moreover,
+\[
+ S(t)|b(t)-D| \le C\int_t^\infty (1+S(s))^2 M(s)k(s)\,ds\longrightarrow 0 .
+\]
+This gives the expansion for $x$ and identifies the bounded solutions.
+For $D\ne0$ the speed claims follow from $x'=b\,e^{-\sigma B_H}$.
+
+For a kick at $u_2>T$, choose an earlier nonturning kick at $u_1<u_2$.
+Both kicks then keep moving forward by Lemma~\ref{lem:criteria}(c), and the positive constant $y_2x_1-x_2y_1=b_2a_1-b_1a_2$ equals $D_2A_1-D_1A_2$.
+Both limiting momenta satisfy $D_1,D_2\ge0$. If $D_2=0$, then $A_2>0$ because $x_2$ increases
+from zero, contradicting positivity of the constant.
+\end{proof}
+
+\emph{Which zero gives the threshold?} If $T>0$, a kick at $T$ cannot turn.
+A first turn is transversal since $y'=-Mkx<0$ there, so slightly later kicks would
+also turn. Nor can the kick at $T$ have $D>0$. Normalize all kicks by $y(u)=1$.
+The fundamental matrix for $(a,b)$ and its inverse are bounded on $[0,\infty)$.
+Thus changing $u$ slightly changes $b$ uniformly on the common future interval.
+If $D>0$, then $b$ has a positive lower bound there, so slightly earlier kicks
+would also stay positive, by continuity near $T$. Hence $D=0$. The kick at $T$
+spans the bounded solutions and $T$ is its last zero. If $T=0$, no nonzero bounded
+solution can have a positive zero, by Theorem~\ref{thm:motion}.
 
 \section{Numerical checks}
 
 The code and two animations are at
 \href{https://github.com/oyvindar/noisy-aging-spring}{github.com/oyvindar/noisy-aging-spring}. The script
-\texttt{checks.py} prints the numbers below.
+\texttt{checks.py} reproduces the Brownian experiments. Each step evolves the oscillator
+with the midpoint stiffness held fixed, then multiplies the velocity by
+$e^{-\sigma\Delta B}$. Crossing times are recorded at the end of a step.
+The plots illustrate finite windows. The claims about infinite time and general $H$
+come from the proofs.
 
 \emph{Theorem~\ref{thm:threshold}.} A new zero needs a rise and then a fall of $\sigma B$ by about $\eps t^p$. A Brownian
 path takes a time of about $2(\eps t^p/\sigma)^2$ for this, so for $p\le\frac12$ zeros should come at the rate
@@ -283,11 +411,32 @@ $\sigma^2/(2\eps^2t^{2p})$. This is only a heuristic, but it fits. For $\eps=1$ 
 between $t=10^3$ and $t=10^5$ in $200$ springs was $59.2$ for $p=0.4$, where the heuristic gives $60.2$. For $p=0.5$ it was
 $9.1$, where the heuristic gives $9.2$.
 
-\emph{Theorem~\ref{thm:law}.} We kicked $20\,000$ springs at each of $13$ times. The shares that never turned back agree with
-\eqref{eq:gumbel}: $\chi^2=14.0$ with $13$ degrees of freedom. At $t=t^*$ the share was $0.366$, and $1/e=0.368$.
+\emph{Theorem~\ref{thm:law}.} For each of 13 scaled kick times $u=-2,-1.5,\ldots,4$,
+we simulated $20\,000$ springs to $\max(u,0)+32$ with step $0.001$.
+The sum of squared deviations from the exact probabilities, standardized by their
+binomial standard errors, was $15.6$. This is a descriptive comparison because late
+turns and time discretization can affect the counts. For $u=0$ we found
+\[
+\begin{array}{lrrrr}
+\toprule
+\text{Scaled time} &12&16&24&32\\
+\midrule
+\text{Still going} &7\,362&7\,311&7\,299&7\,299\\
+\text{Fraction} &0.36810&0.36555&0.36495&0.36495\\
+\bottomrule
+\end{array}
+\]
+The same paths were used at each horizon. The exact probability of never turning is
+$1/e\approx0.36788$. In the separate animation we display 100 of $100\,000$ paths and
+track both the sample mean of $N$ and the fraction still going. Only the expectation
+of $N$ is constant.
 
 \emph{Theorem~\ref{thm:universal}.} For $g(t_0)=\frac12$, the table shows the largest distance between the distribution
-function of $\kappa(t_0)(T-t_0)$ and $\exp(-e^{-u})$, from $40\,000$ springs. The sampling error alone is up to $0.007$.
+function of $\kappa(t_0)(T-t_0)$ and $\exp(-e^{-u})$, from $40\,000$ springs per cell.
+To approximate the bounded solution we integrate backward from zero terminal velocity at $s=16$ for $p=2$ or $s=40$ for
+$p=3/4$, using step $0.002$. We use the last zero, assigning the left endpoint of
+the numerical window if no zero is found. The usual $95\%$ Kolmogorov--Smirnov
+reference value for independent draws from the limiting law is $0.0068$.
 \begin{center}
 \begin{tabular}{lcccc}
 \toprule
@@ -303,31 +452,59 @@ Since $L$ grows only like $\frac2p\ln\frac1\eps$, the convergence is slow in ter
 \section{Remarks}\label{sec:remarks}
 
 \begin{remark}[Mean friction]
-The threshold needs friction with mean exactly zero. With an extra constant friction $c\ne0$ we have $M=e^{ct+\sigma B}$, and
-every nonzero solution has finitely many zeros for every $p>0$. Let $c<0$. With probability one,
-$\sigma(B(t)-B(s))\le\frac{\abs c}2(t-s)+O(\ln t)$ for all $s\le t$. So
-$S(t)M(t)=\int_0^te^{-\abs c(t-s)+\sigma(B(t)-B(s))}ds$ grows at most like a power of $t$, and Lemma~\ref{lem:criteria}(b)
-applies. For $c>0$ the same argument applies to $(y,-x)$, which solves \eqref{eq:system} with $1/M$ and $Mk$ exchanged. So
-$y$ has finitely many zeros, and then so has $x$.
+For Brownian noise, adding constant friction $c\ne0$ gives $M=e^{ct+\sigma B}$
+and finitely many zeros for all $p>0$. To see this, almost surely, for $0\le s\le t$
+\[
+ \sigma|B(t)-B(s)|\le |c|(t-s)/2+O(\ln(2+t)).
+\]
+At integer endpoints up to $n$ this follows by a union bound on Gaussian tails over
+at most $(n+1)^2$ pairs and Borel--Cantelli: for increment length $d>0$ the tail
+at $|c|d/2+C\ln n$ is at most $2n^{-|c|C/(2\sigma^2)}$.
+The unit-interval bound extends this to real endpoints.
+For $c<0$, $M(t)S(t)$ therefore grows at most polynomially, and
+Lemma~\ref{lem:criteria}(b) applies. For $c>0$, apply the lemma to $(y,-x)$,
+whose two coefficients are $Mk$ and $1/M$. The required integral is finite since
+\[
+ \frac{1}{M(t)}\int_0^t M(s)k(s)\,ds
+ \le C(1+t)^m\int_0^t e^{-c(t-s)/2}k(s)\,ds
+\]
+for some $m$. Split the integral at $t/2$ and use exponential decay on the first half
+and $k(s)\le k(t/2)$ on the second. Thus $y$ has finitely many zeros, and so does $x$.
 
-This is why the reading of \eqref{eq:noisy} matters. As an It\^o equation it has $M=e^{\sigma B+\sigma^2t/2}$, that is
-$c=\sigma^2/2$, and the spring stops for every $p>0$. The Euler--Maruyama scheme applied to \eqref{eq:noisy} simulates that
-case.
+Reading the displayed noise term directly in the It\^o sense gives
+$M=e^{\sigma B+\sigma^2t/2}$, equivalent to $c=\sigma^2/2$. To simulate the intended
+Stratonovich equation by Euler--Maruyama one must add $+\sigma^2 x'/2$ to the
+velocity drift.
 \end{remark}
 
-\begin{remark}[What is known]
-Theorem~\ref{thm:law} is, in other words, a known fact about random matrices: the smallest eigenvalue is exponential in this
-case, as noted in \cite{RR}. I have not found the link to the aging spring, or Theorems~\ref{thm:threshold}
-and~\ref{thm:universal}, elsewhere, but my search was limited.
+\begin{remark}[The random-matrix connection]
+For $p=1$ put $s=\eps(t-a)$ following a kick at $a$. Write $X(s)=x(t)$,
+$\lambda=k(a)/\eps^2$ and $\beta=4\eps/\sigma^2$. After rescaling Brownian motion and
+choosing its sign, the equation becomes
+\[
+ -(P X')'=\lambda e^{-s}P X,\qquad P(s)=e^{-2B(s)/\sqrt{\beta}},\qquad X(0)=0,
+\]
+where primes now refer to $s$. This is the stochastic Bessel equation with
+hard-edge parameter zero \cite{RR}. Here $\lambda$ is a spectral parameter.
+A turn is a zero of $X'/X$ before the first later zero of $X$.
+The Riccati description in \cite[Theorem 3]{Spiking} relates avoiding this event to
+the lowest eigenvalue. At $\beta=2$ this eigenvalue has the exponential law.
+
+There is an explicit antecedent even for the conditional probability in the proof.
+In Rumanov's notation \cite[Theorem 3, Eq.~(2.16)]{Rumanov}, take $\beta=2$,
+so his $\kappa=1$, and let $r=\eps^2/k(t)$ and $z=1/(\eps W)$.
+His function becomes $\exp[-(z+1)/(rz)]=N_t$. At the kick use the limit $z\to\infty$.
+We give a direct martingale proof for the spring and make no claim of priority for this law.
 \end{remark}
 
 \begin{remark}[How this was made]
-This note grew out of a conversation with Claude, an AI model made by Anthropic. Claude suggested this version of the
-problem, worked out the proofs, and wrote the code and the text. A second AI session derived the proofs again and tested the
-theorems with its own code. No person has checked them yet, and corrections are welcome.
+Claude (Anthropic) proposed the stochastic variation and drafted the initial proofs, text and code.
+A second AI session independently examined the proofs and simulations. ChatGPT (OpenAI)
+helped revise the arguments, add Section~\ref{sec:motion}, check references and regenerate the numerical
+experiments and illustrations. This draft has not been peer reviewed. Corrections are welcome.
 \end{remark}
 
-\begin{thebibliography}{9}\small\itemsep2pt
+\begin{thebibliography}{99}\small\raggedright\itemsep2pt
 \bibitem{Arcones} M.~A. Arcones, On the law of the iterated logarithm for Gaussian processes, \emph{J. Theoret. Probab.}
  8 (1995), 877--903. \href{https://doi.org/10.1007/BF02410116}{doi:10.1007/BF02410116}
 \bibitem{Edelman} A. Edelman, Eigenvalues and condition numbers of random matrices, \emph{SIAM J. Matrix Anal. Appl.} 9
@@ -338,13 +515,19 @@ theorems with its own code. No person has checked them yet, and corrections are 
 \bibitem{Leander} C. Leander, \emph{aging-spring}, 2026.
  \href{https://github.com/coreyman317/aging-spring}{github.com/coreyman317/aging-spring}
 \bibitem{Leighton} W. Leighton, The detection of the oscillation of solutions of a second order linear differential
- equation, \emph{Duke Math. J.} 17 (1950). \href{https://doi.org/10.1215/S0012-7094-50-01707-8}{doi:10.1215/S0012-7094-50-01707-8}
+ equation, \emph{Duke Math. J.} 17 (1950), 57--62. \href{https://doi.org/10.1215/S0012-7094-50-01707-8}{doi:10.1215/S0012-7094-50-01707-8}
 \bibitem{Long} C.~D. Long, \emph{aging-oscillators}, 2026.
  \href{https://github.com/long-mathematics/aging-oscillators}{github.com/long-mathematics/aging-oscillators}
 \bibitem{RR} J.~A. Ram\'irez and B. Rider, Diffusion at the random matrix hard edge, \emph{Comm. Math. Phys.} 288 (2009),
  887--906. \href{https://doi.org/10.1007/s00220-008-0712-1}{doi:10.1007/s00220-008-0712-1}
-\bibitem{Strogatz} S.~H. Strogatz, Aging spring perturbation methods challenge, post on X, 24 December 2026.
- \href{https://x.com/stevenstrogatz/status/2136292605516513556}{x.com/stevenstrogatz/status/2136292605516513556}
+\bibitem{Spiking} J.~A. Ram\'irez and B. Rider, Spiking the random matrix hard edge.
+ \href{https://arxiv.org/abs/1506.04988}{arXiv:1506.04988}.
+\bibitem{Rumanov} I. Rumanov, Hard edge for beta-ensembles and Painlev\'e III.
+ \href{https://arxiv.org/abs/1212.5333}{arXiv:1212.5333}.
+\bibitem{Strogatz} S.~H. Strogatz,
+ \href{https://x.com/stevenstrogatz/status/2136297770785083759}{Invitation} and
+ \href{https://x.com/stevenstrogatz/status/2136298446579757533}{aging spring renormalization challenge},
+ X, 24 December 2026 (Ithaca time).
 \bibitem{Yalinewich} A. Yalinewich, \emph{aging-spring-renormalisation}, 2026.
  \href{https://github.com/bolverk/aging-spring-renormalisation}{github.com/bolverk/aging-spring-renormalisation}
 \end{thebibliography}

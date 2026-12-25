@@ -13,7 +13,10 @@ import aging_spring as spring
 
 OUT = Path(__file__).resolve().parent.parent / "animations"
 FPS = 30
-NOISE, QUIET, TURNED = "#1F4E8C", "#6B6B6B", "#C2560F"
+NOISE, QUIET, TURNED = "#17568E", "#565F6C", "#B74818"
+INK, MUTED = "#142E42", "#42586A"
+plt.rcParams.update({"text.color": INK, "axes.labelcolor": INK, "axes.edgecolor": "#9FADB7",
+                     "xtick.color": MUTED, "ytick.color": MUTED})
 
 
 def film(name, fig, draw, frames, hold):
@@ -33,19 +36,21 @@ def film(name, fig, draw, frames, hold):
         fig.canvas.draw()
         image = bytes(fig.canvas.buffer_rgba())
         pipe.stdin.write(image)
-    pipe.stdin.write(image * int(hold * FPS))
+    for _ in range(int(hold * FPS)):
+        pipe.stdin.write(image)
     pipe.stdin.close()
     if pipe.wait():
         sys.exit(f"ffmpeg failed on {name}")
 
 
 def displacement(times, sigma, seed, dt):
-    """Displacement on a compressed scale, and the exact zero crossings.
+    """Compressed displacement with separately recorded numerical crossings.
 
     Every swing is scaled to height 1 at its turning point. The noise makes
     log|x| vary by about sigma*sqrt(t), so later swings are drawn as a small
-    power of |x|. Signs, crossings and turning points are not affected.
+    power of |x|. The display preserves signs. Markers use the original simulation grid.
     """
+    times = np.ceil(times / dt - 1e-9) * dt
     sign, logx, zeros, turns, peaks = spring.swing(0.5, 1.0, sigma, times, dt, seed)
     turns, peaks = np.r_[0, turns], np.r_[0, peaks]
     k = np.searchsorted(turns, times, side="right") - 1
@@ -55,23 +60,25 @@ def displacement(times, sigma, seed, dt):
     y = np.exp(power * np.minimum(logx - height, 0))
     last = np.isinf(height)  # a swing without a turning point approaches 1
     y[last] = np.exp(-power * np.logaddexp(0, peaks[k] - logx))[last]
-    return sign * y, zeros
+    return times, sign * y, zeros
 
 
 def two_springs(seconds=13, per_frame=4, seed=2):
     frames = seconds * FPS
-    times = np.geomspace(1, 1e6, frames * per_frame)
-    rows = [("No noise", QUIET, *displacement(times, 0.0, 0, 0.01)),
-            ("Random friction, zero on average", NOISE, *displacement(times, 2.0, seed, 0.02))]
+    times = np.geomspace(1, 1e6, (frames - 1) * per_frame + 1)
+    rows = [("No friction", QUIET, *displacement(times, 0.0, 0, 0.01)),
+            (r"Random friction  $\sigma=2$", NOISE, *displacement(times, 2.0, seed, 0.02))]
 
     fig = plt.figure(figsize=(12.8, 7.2), dpi=100)
-    fig.text(0.045, 0.935, r"An aging spring:  $x''+\sigma\,\xi(t)\,x'+e^{-\sqrt{t}}\,x=0$", fontsize=21, va="center")
-    clock = fig.text(0.60, 0.935, "", fontsize=17, va="center")
+    fig.text(0.04, 0.934, "Can noise keep a fading spring swinging?", fontsize=23, weight="bold")
+    fig.text(0.04, 0.874, r"Same stiffness $k(t)=e^{-\sqrt{t}}$   •   Rescaled displacement   •   Ticks mark simulated zeros",
+             fontsize=14, color=MUTED)
+    clock = fig.text(0.964, 0.927, "", fontsize=16, va="center", ha="right")
     coil_y = np.linspace(0, 1, 25)
     coil_x = np.r_[0, 0, 0.3 * (-1.0) ** np.arange(21), 0, 0]
     artists = []
-    for row, (label, color, y, zeros) in enumerate(rows):
-        bottom = 0.515 - 0.395 * row
+    for row, (label, color, grid, y, zeros) in enumerate(rows):
+        bottom = 0.495 - 0.38 * row
         left = fig.add_axes([0.03, bottom, 0.10, 0.335], xlim=(-1, 1), ylim=(-1.35, 2.35))
         left.axis("off")
         left.plot([-0.7, 0.7], [2.2, 2.2], color="0.25", lw=4)
@@ -90,81 +97,85 @@ def two_springs(seconds=13, per_frame=4, seed=2):
         ticks, = ax.plot([], [], "|", color="black", ms=13, mew=1.8)
         note = ax.text(9.5e5, 1.95, "", color=color, fontsize=16, ha="right", va="center")
         count = fig.text(0.925, bottom + 0.165, "", color=color, fontsize=44, ha="center", va="center")
-        fig.text(0.925, bottom + 0.075, "zero crossings", color=color, fontsize=13.5, ha="center", va="center")
+        fig.text(0.925, bottom + 0.075, "crossings", color=color, fontsize=14, ha="center", va="center")
         artists.append((coil, mass, trace, head, ticks, note, count))
-    ax.set_xlabel("Time $t$", fontsize=15)
+    ax.set_xlabel("Time $t$   (log scale)", fontsize=14)
 
     def draw(i):
-        j = i * per_frame + per_frame - 1
+        j = i * per_frame
         t = times[j]
         log_k = -np.sqrt(t) / np.log(10)
-        clock.set_text(rf"$t=10^{{{np.log10(t):.1f}}}$      stiffness $10^{{{log_k:.{1 if log_k > -10 else 0}f}}}$")
-        for (label, color, y, zeros), (coil, mass, trace, head, ticks, note, count) in zip(rows, artists):
+        clock.set_text(rf"$t=10^{{{np.log10(t):.1f}}}$     $k\approx 10^{{{log_k:.1f}}}$")
+        for (label, color, grid, y, zeros), (coil, mass, trace, head, ticks, note, count) in zip(rows, artists):
+            t = grid[j]
             top, tip = 2.2, y[j] + 0.1
             coil.set_data(coil_x, top + (tip - top) * coil_y)
             coil.set_linewidth(0.9 + 3 * np.exp(-np.sqrt(t) / 4))
             mass.set_data([0], [y[j]])
-            trace.set_data(times[:j + 1], y[:j + 1])
+            trace.set_data(grid[:j + 1], y[:j + 1])
             head.set_data([t], [y[j]])
             passed = zeros[zeros <= t]
             shown = passed[passed >= 1]
             ticks.set_data(shown, 0 * shown)
             count.set_text(f"{len(passed)}")
-            if color == QUIET and t > 1.6 * zeros[-1]:
-                note.set_text(f"last crossing at $t={zeros[-1]:.0f}$")
+            if color == QUIET and zeros.size and t > 1.6 * zeros[-1]:
+                note.set_text(rf"Last observed zero at $t\approx {zeros[-1]:.1f}$")
             if color == NOISE and i == frames - 1:
-                note.set_text("never stops")
+                note.set_text("Infinitely many zeros by Theorem 1")
     return fig, draw, frames
 
 
-def fair_game(seconds=10, shown=100, n=100000, s_max=12.0, seed=1):
-    frames = seconds * FPS
-    chance = spring.fair_game(n, s_max, frames - 1, seed=seed)
-    s = np.linspace(0, s_max, frames)
-    going = (chance > 0).mean(0)
+def fair_game(seconds=16, shown=100, n=100000, s_max=24.0, seed=1):
+    frames = seconds * FPS + 1
+    s, chance, going, first_turn = spring.fair_game_paths(
+        n, s_max, frames - 1, seed=seed, return_turn_indices=True)
     average = chance.mean(0)
     paths = chance[:shown]
-    turned_at = np.where((paths == 0).any(1), (paths == 0).argmax(1), frames)
-
+    turned_at = first_turn[:shown]
     fig = plt.figure(figsize=(12.8, 7.2), dpi=100)
-    fig.text(0.065, 0.945, r"Kick the noisy spring at time $t^*$ ($p=1$, $\sigma^2=2\varepsilon$). Does it ever turn back?",
-             fontsize=20, va="center")
-    fig.text(0.065, 0.885, "Each line is one spring's chance of never turning back, given its past. This is a fair game: the average cannot move.",
-             fontsize=14, va="center", color="0.25")
-    fig.text(0.98, 0.035, f"{shown} of {n:,} springs drawn", fontsize=11, ha="right", color="0.45")
-    ax = fig.add_axes([0.065, 0.115, 0.70, 0.71], xlim=(0, s_max), ylim=(-0.015, 1.015))
+    fig.text(0.046, 0.929, "Will the spring ever turn back?", weight="bold", fontsize=24)
+    fig.text(0.046, 0.865, r"Kick at $t^*$ with $p=1$ and $\sigma^2=2\varepsilon$. Each line tracks the chance of never turning back.",
+             fontsize=15, color=MUTED)
+    fig.text(0.96, 0.934, f"{shown} of {n:,} paths shown", fontsize=14, ha="right", color=MUTED)
+    ax = fig.add_axes([0.08, 0.15, 0.635, 0.635], xlim=(0, s_max), ylim=(-0.023, 1.023))
     ax.spines[["top", "right"]].set_visible(False)
-    ax.tick_params(labelsize=14)
-    ax.set_xlabel(r"Time since the kick, in units of $1/\varepsilon$", fontsize=15)
-    ax.set_ylabel("Chance of never turning back", fontsize=15)
-    lines = LineCollection([], linewidths=1.1)
+    ax.tick_params(labelsize=13)
+    ax.set_xticks(np.linspace(0, s_max, 7))
+    ax.set_xlabel(r"Scaled time since the kick  $s=\varepsilon(t-t^*)$", fontsize=15, labelpad=7)
+    ax.set_ylabel("Conditional probability", fontsize=15, labelpad=9)
+    ax.grid(axis="y", color="#E7ECF1", lw=1)
+    lines = LineCollection([], linewidths=1.2)
     ax.add_collection(lines)
-    mean, = ax.plot([], [], color="black", lw=4, solid_capstyle="round", zorder=5)
-    mean_text = ax.text(s_max, 0.40, "", fontsize=15, ha="right", va="bottom", zorder=6,
-                        bbox=dict(fc="white", ec="none", alpha=0.85, pad=2))
-    bar = fig.add_axes([0.815, 0.115, 0.075, 0.71], xlim=(0, 1), ylim=(-0.015, 1.015))
+    mean, = ax.plot([], [], color=INK, lw=3, solid_capstyle="round", zorder=5)
+    ax.axhline(np.exp(-1), color=INK, ls=(0, (3, 4)), lw=1.3, zorder=3)
+    ax.text(0.98, 0.407, r"Expectation  $1/e\approx0.3679$", transform=ax.transAxes, ha="right",
+            fontsize=13, bbox=dict(fc="white", ec="none", alpha=0.9, pad=2))
+    fig.text(0.76, 0.763, "OBSERVED SO FAR", fontsize=13, weight="bold", color=MUTED)
+    clock = fig.text(0.76, 0.70, "", fontsize=17)
+    bar = fig.add_axes([0.76, 0.62, 0.2, 0.04], xlim=(0, 1), ylim=(0, 1))
     bar.axis("off")
-    low = bar.bar(0.5, 1, 1, color=TURNED)[0]
-    high = bar.bar(0.5, 1, 1, color=NOISE)[0]
-    low_text = fig.text(0.90, 0.3, "", color=TURNED, fontsize=15, va="center", linespacing=1.3)
-    high_text = fig.text(0.90, 0.7, "", color=NOISE, fontsize=15, va="center", linespacing=1.3)
+    bar.barh(0.5, 1, 1, color=TURNED)
+    active = bar.barh(0.5, 1, 1, color=NOISE)[0]
+    fig.text(0.76, 0.554, "Still going", color=NOISE, fontsize=15)
+    fig.text(0.76, 0.486, "Turned back", color=TURNED, fontsize=15)
+    high = fig.text(0.96, 0.554, "", color=NOISE, fontsize=16, weight="bold", ha="right")
+    low = fig.text(0.96, 0.486, "", color=TURNED, fontsize=16, weight="bold", ha="right")
+    fig.text(0.76, 0.346, "SAMPLE MEAN", color=MUTED, fontsize=13, weight="bold")
+    average_label = fig.text(0.76, 0.255, "", fontsize=29, weight="bold")
+    fig.text(0.76, 0.191, f"All {n:,} probabilities", color=MUTED, fontsize=13)
+    fig.text(0.76, 0.14, "A late turn is still possible.", color=MUTED, fontsize=12)
 
     def draw(i):
         done = turned_at <= i
         lines.set_segments([np.c_[s[:min(i, t) + 1], p[:min(i, t) + 1]] for p, t in zip(paths, turned_at)])
-        lines.set_color([(*matplotlib.colors.to_rgb(TURNED), 0.22) if d
+        lines.set_color([(*matplotlib.colors.to_rgb(TURNED), 0.26) if d
                          else (*matplotlib.colors.to_rgb(NOISE), 0.55) for d in done])
-        mean.set_data(s[:i + 1], average[:i + 1])
-        mean_text.set_text(rf"average of all springs: {average[i]:.2f}" + (r" $=1/e$" if i == frames - 1 else ""))
-        back = 1 - going[i]
-        low.set_height(back)
-        high.set_y(back)
-        high.set_height(going[i])
-        y0, h = 0.115 + 0.71 * 0.015, 0.71 * 0.97
-        low_text.set_position((0.90, y0 + h * max(back / 2, 0.04)))
-        high_text.set_position((0.90, y0 + h * (1 - going[i] / 2)))
-        low_text.set_text(f"turned back\n{100 * back:.0f} %")
-        high_text.set_text(("never\n" if i == frames - 1 else "still going\n") + f"{100 * going[i]:.0f} %")
+        mean.set_data(s[:i+1], average[:i+1])
+        clock.set_text(f"s = {s[i]:.2f}")
+        active.set_width(going[i])
+        average_label.set_text(f"{average[i]:.4f}")
+        low.set_text(f"{100*(1-going[i]):.2f}%")
+        high.set_text(f"{100*going[i]:.2f}%")
     return fig, draw, frames
 
 

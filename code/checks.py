@@ -17,23 +17,35 @@ def distance(sample):
 
 
 def exact_law(n=20000):
-    print("Theorem 2: share of kicked springs that never turn back")
+    print("Theorem 2: no turn observed by max(u, 0) + 32 vs. infinite-time law")
     u = np.arange(-2, 4.01, 0.5)
-    share = np.array([spring.share_never_turning(x, n=n, seed=i) for i, x in enumerate(u)])
+    share = np.array([spring.share_still_going(x, n=n, seed=i) for i, x in enumerate(u)])
     z = (share - gumbel(u)) / np.sqrt(gumbel(u) * (1 - gumbel(u)) / n)
     for row in zip(u, gumbel(u), share, z):
         print("  u = %4.1f   theory %.4f   simulated %.4f   z = %5.2f" % row)
-    print("  chi-square %.1f for %d kick times" % (np.sum(z**2), len(u)))
+    print("  descriptive chi-square %.1f for %d kick times" % (np.sum(z**2), len(u)))
+
+
+def horizon_check(n=20000):
+    print("Sensitivity to the observation horizon at u = 0, seed = 4")
+    times, chance, going = spring.fair_game_paths(n, 32.0, 32, seed=4)
+    for i in (12, 16, 24, 32):
+        print(f"  s = {times[i]:.0f}   still going {round(n * going[i])}/{n} = {going[i]:.5f}"
+              f"   sample mean N = {chance[:, i].mean():.5f}")
+
+
+def matrix_sample(n=20000, size=40):
+    rng = np.random.default_rng(1)
+    s = []
+    for start in range(0, n, 1000):
+        g = rng.normal(size=(2, min(1000, n - start), size, size)) / np.sqrt(2)
+        s.append(np.linalg.svd(g[0] + 1j * g[1], compute_uv=False)[:, -1])
+    return -np.log(size * np.concatenate(s) ** 2)
 
 
 def random_matrices(n=20000, size=40):
-    rng = np.random.default_rng(1)
-    s = []
-    for _ in range(20):
-        g = rng.normal(size=(2, n // 20, size, size)) / np.sqrt(2)
-        s.append(np.linalg.svd(g[0] + 1j * g[1], compute_uv=False)[:, -1])
     print("Random matrices: distance to the law %.4f (95%% limit %.4f)"
-          % (distance(-np.log(size * np.concatenate(s) ** 2)), 1.36 / np.sqrt(n)))
+          % (distance(matrix_sample(n, size)), 1.36 / np.sqrt(n)))
 
 
 def number_of_zeros(n=200):
@@ -61,6 +73,7 @@ def universality(n=40000):
 
 if __name__ == "__main__":
     exact_law()
+    horizon_check()
     random_matrices()
     number_of_zeros()
     universality()
