@@ -1,0 +1,437 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,top=2.2cm,bottom=2.25cm,left=2.38cm,right=2.38cm,headheight=15pt,headsep=14pt,footskip=27pt]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,microtype,xcolor}
+\definecolor{ink}{HTML}{13354B}
+\definecolor{teal}{HTML}{007269}
+\definecolor{rust}{HTML}{AD401D}
+\definecolor{mist}{HTML}{EAF5F3}
+\usepackage[colorlinks=true,allcolors=teal]{hyperref}
+\hypersetup{pdftitle={Can vanishing noise still turn a late kick?},pdfauthor={Research note for O. A. Roth, prepared with ChatGPT}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\eqd}{\stackrel{\rm d}{=}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\gauss}{\mathcal N}
+\newcommand{\C}{\mathcal C}
+\newcommand{\sect}[1]{\par\medskip{\color{teal}\sffamily\bfseries\large #1}\par\nobreak}
+\newcommand{\topline}[2]{\pdfbookmark[1]{#2}{#1}{\color{teal}\small\sffamily\bfseries #1}\par\vspace{3pt}{\color{ink}\sffamily\bfseries\LARGE #2\par}\medskip}
+\newcommand{\note}[1]{\par\smallskip\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-2\fboxsep}{\color{ink}#1}}\endgroup\par\smallskip}
+\newcommand{\captext}[1]{{\small\color{ink}#1\par}}
+\newcommand{\key}[1]{{\color{teal}\bfseries #1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\makeatletter
+\def\ps@spring{\def\@oddhead{\sffamily\footnotesize\color{teal}\bfseries THE AGING SPRING\hfill FRACTIONAL NOISE\quad / \quad RESEARCH DRAFT}%
+\def\@oddfoot{\sffamily\footnotesize\color{ink}Two time scales for the kick threshold\quad / \quad AI-assisted draft\hfill 26 December 2026\qquad\textbf{\thepage}}\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{spring}
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\de}{\delta}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\G}{\mathcal G}
+\newcommand{\bH}{b_H}
+\newcommand{\dH}{D_H}
+\newcommand{\nH}{\nu_H}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\A}{\mathcal A}
+\newcommand{\K}{\mathcal K}
+\pdfbookmark[1]{Two time scales}{overview}
+{\sffamily\bfseries\fontsize{25}{30}\selectfont Can vanishing noise still turn a late kick?\par}
+\vspace{4pt}
+{\sffamily\large\color{teal}A fractional Gumbel law and a crossover between two time scales\par}
+\medskip
+
+Kick a weakening spring from equilibrium with positive velocity. On a single realization of random friction, let $T_\de$ be the earliest kick age from which the velocity stays positive forever. A tiny amount of noise has little effect over a short time. Can it still push this threshold arbitrarily far into the future?
+
+\sect{A prediction for the Brownian example}
+Take stiffness $k(t)=\exp(-t^{1/2+\de})$, zero mean friction, and let $\de\downarrow0$. Choose the Brownian noise strength $\sigma$ so that
+\[
+ L=\log(1/\de),\qquad \frac{1}{2\sigma^2}=L-\frac12\log(4\pi L).
+\]
+Although $\sigma\to0$, the calculation below predicts that $1/e$ of the paths have a cutoff close to $t_0\simeq21.27$, the deterministic cutoff at $p=1/2$. The remaining fraction $1-1/e$ escapes to ages that grow without bound. The two plots show how the probability splits across two time scales.
+\begin{center}
+\includegraphics[width=.99\linewidth]{two-scales.png}
+\end{center}
+\captext{\textbf{Predicted probability that a kick at age $a$ never turns.} On the left, the early group spreads out as a normal CDF with total mass $1/e$. On the right, this group forms an atom at zero. The remaining mass follows the positive part of a Gumbel variable. The curves are formulas for the limits. Pages 10--11 check the group weight and the local response separately.}
+
+\sect{Why fractional noise matters}
+For fractional Brownian friction with fixed Hurst index $0<H<1$, the critical exponent is $p=H$. A large rise in the noise has two endpoints. For $H<1/2$, optimizing its starting point changes the power in the excursion probability. At $H=2/5$ the logarithmic correction to the Gumbel centering disappears. The calculation for fixed noise is on pages 2--5. Pages 5--7 connect it to weak noise. At the 50--50 split a finer Brownian calculation locates the median (page 9).
+
+\note{\small\textbf{Status.} Research draft prepared for \O yvind Andr\'e Roth with ChatGPT, for independent review. This extends the project in [1]. It makes no claim of priority. Neither the $1/e$ fraction nor the numerical value $21.27$ applies generally to fixed noise at $p=0.51$.}
+\newpage
+\topline{01 / FRACTIONAL NOISE}{Two endpoints determine an extreme rise}
+Let $B$ be standard fractional Brownian motion with covariance $(t^{2H}+v^{2H}-|t-v|^{2H})/2$. Fix $H\in(0,1)$ and $\eps>0$. Set $p=H+\de$, $k(t)=e^{-\eps t^p}$, $M(t)=e^{\sigma B(t)}$, and $c=\eps/\sigma$. Mean friction is zero. For $H=1/2$ the following pathwise system implements the Stratonovich convention,
+\[
+ x'=y/M,\qquad y'=-Mkx,\qquad x(a)=0,\quad y(a)=1 .
+\]
+A turn occurs when the flux $y$ first reaches zero. Define $T_\de$ as on page 1. Let $\Psi$ be the standard normal upper tail, $\phi$ its density and $\G(x)=\exp(-e^{-x})$. With $\HH_\alpha$ denoting Pickands' constant, set $A_H=2^{-1/(2H)}\HH_{2H}$ and define
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+ & $0<H<1/2$ & $H=1/2$ & $1/2<H<1$\\
+\midrule
+$\nH$ & $2/H-2$ & $2$ & $1/H$\\
+$\dH$ & $A_H^2/H$ & $1$ & $A_H$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\note{\textbf{Proposed result A.} For fixed $\sigma>0$, as $\de\downarrow0$, let
+\[
+ \bH=L+\tfrac12(\nH-3)\log(2L)+\log(\dH/\sqrt{2\pi}),\qquad L=\log(1/\de).
+\]
+Then $\tfrac12 c^2(1\vee T_\de)^{2\de}-\bH$ converges in distribution to a variable $G$ with CDF $\G$. For $H=1/2$ this gives $b_{1/2}=L-\tfrac12\log(4\pi L)$, as in [1].}
+
+\sect{The field on one fixed time interval}
+Define $X(s,v)=e^{-Hs}[B(e^s)-B(ve^s)]$, $0\le v\le1$, and $Y(s)=\sup_v X(s,v)$. The field is stationary in $s$ by self-similarity. For fixed $S>0$ the needed tail is
+\[
+ \Prob\{\sup_{0\le s\le S}Y(s)>u\}\sim S\,\dH\,u^{\nH}\Psi(u). \tag{1}
+\]
+The standard deviation is $(1-v)^H=1-Hv+O(v^2)$. Restrict first to $v\le1/2$. Elsewhere the maximal standard deviation is strictly below one and the Borell--TIS bound gives a negligible tail. Uniformly as $h\to0$, $v,v'\to0$,
+\[
+ 1-\operatorname{Corr}(X(s,v),X(s+h,v'))
+   \sim \tfrac12\big(|h|^{2H}+|v-v'|^{2H}\big).
+\]
+Indeed scale to $s=0$. The two endpoints move by $e^h-1$ and $v'e^h-v$. The cross covariance of these small increments is bounded by a constant times the product of their lengths, since the endpoints stay separated. Normalization changes the increment in $L^2$ by $O(|h|+|v-v'|)$ aside from a factor tending to one. Also $v'e^h-v=v'-v+o(|h|)$. This proves the expansion.
+
+\sect{Why the two regimes differ}
+Levels close to $u$ principally sample $v$ of order $u^{-2}$, since a relative standard deviation loss of order $1/u^2$ changes a Gaussian tail by a constant factor. The correlation length in $v$ is of order $u^{-1/H}$. When $H<1/2$ many starting points fit in the relevant strip. Their number contributes the extra factor $u^{1/H-2}$. When $H>1/2$ the strip is narrower than one correlation length. The following fixed-block theorem makes this argument precise.
+
+\newpage
+\topline{02 / EXTREME EVENTS}{From one interval to a moving level}
+For $H\ne1/2$, apply D\k{e}bicki, Hashorva and Ji [2], Theorem 2.2 with Remark 2.3, after reflecting $v$ to put the maximum at the upper endpoint. Their parameters are
+\[
+ \alpha_1=\alpha_2=2H,\quad a_1=a_2=2^{-1/(2H)},\quad
+ a_3=0,\quad \beta=1,\quad b=H .
+\]
+The field is continuous and its increment variance on a fixed rectangle is bounded by $C(|h|^{2H}+|v-v'|^{2H})$. Distinct right endpoints cannot give perfectly correlated increments, by nonsingularity of fractional Brownian values at distinct positive times. Formula (12) of [2] gives (1) for $2H<1$, and formula (16) via the remark gives (1) for $2H>1$. We use $\HH_\alpha=\lim_{S\to\infty} S^{-1}\EE\exp(\sup_{0\le t\le S}(\sqrt2 B_{\alpha/2}(t)-t^\alpha))$, with standard fractional Brownian motion $B_{\alpha/2}$.
+
+For $H=1/2$, L\'evy's reflection identity gives $Y$ the law of the absolute stationary Ornstein--Uhlenbeck process with correlation $e^{-|h|/2}$. Pickands' theorem [3] gives $\tfrac12 S u^2\Psi(u)$ for one sign. Opposite excursions on a fixed block are negligible by applying Borell--TIS to the range, since the variance of a difference is at most two. This gives $\dH=1$.
+
+\sect{A moving level on the whole half-line}
+Suppose $u^2/2=\bH+x+o(1)$ for a fixed $x$. We claim
+\[
+ \Prob\{Y(s)\le u e^{\de s}\ \text{for every }s\ge0\}\longrightarrow \G(x). \tag{2}
+\]
+Put $f(z)=\dH z^{\nH}\Psi(z)$. Mills' ratio and a Gaussian tail integral give
+\[
+ \int_0^\infty f(u e^{\de s})\dd s
+ =\frac{\dH}{\de}\int_u^\infty z^{\nH-1}\Psi(z)\dd z
+ \sim\frac{\dH}{\de}u^{\nH-3}\phi(u)\ \longrightarrow\ e^{-x}.
+\]
+For $R>0$ truncate at $N=R/(\de u^2)$. The integral beyond $N$ tends to $e^{-x-R}$ by the same tail estimate. A union bound over unit intervals with their left levels, using (1) uniformly above the smallest level, bounds the omitted crossing probability by $e^{-x-R}+o(1)$.
+
+\sect{Separate the time blocks}
+On $[0,N]$ keep the first $1-\gamma$ of each unit interval, with $0<\gamma<1$ fixed. The final partial interval costs $o(1)$. On a retained block with left end $j$ the level can be frozen at either endpoint, since $\de u^2\to0$ and levels are $u+O_R(1/u)$. By (1) the sum of crossing probabilities tends to $(1-\gamma)e^{-x}(1-e^{-R})$, with the maximum tending to zero. The discarded gaps cost at most $\gamma e^{-x}(1-e^{-R})+o(1)$. It remains to justify multiplying the retained survival probabilities.
+
+\sect{A check on the logarithmic correction}
+There are three powers of $u$ to account for after passing to $\phi$. One comes from $\Psi(u)\sim\phi(u)/u$ and two from the effective duration $1/(\de u^2)$. Hence the power $\nH-3$ in the integrated rate. Substitution shows
+\[
+ \log\left(\frac{\dH}{\de}u^{\nH-3}\phi(u)\right)
+ =L+\log(\dH/\sqrt{2\pi})+(\nH-3)\log u-u^2/2=-x+o(1).
+\]
+For example the coefficient of $\log(2L)$ in $\bH$ is $5/6$ for $H=0.3$, zero for $H=0.4$ and $-1/2$ for Brownian noise. A sign change in this correction is distinct from the oscillation boundary $p=H$.
+
+\newpage
+\topline{03 / DEPENDENCE}{Why the blocks separate at high levels}
+Work on $v\in[0,1/2]$. The discarded part has negligible total probability over $N$ intervals by the variance gap and $\log N=u^2/2+O(\log u)$. For the field divided by its standard deviation, correlations at separation $h\ge\gamma$ satisfy
+\[
+ |\rho|\le\rho_\gamma<1,\qquad |\rho|\le C_H e^{-\min(H,1-H)h}.
+\]
+For the second bound scale the earlier right endpoint to 1. For $0\le t\le1$ the covariance of $B(t)$ and $B(r)$ is $O(1+r^{(2H-1)_+})$ uniformly in $r\ge0$ by the covariance formula. Expand both increments and multiply by $e^{-Hh}$. The standard deviations are bounded below. Compactness and strict nondegeneracy then give the first bound.
+
+\sect{Compare with independent copies}
+Use a rectangular grid of mesh at most $u^{-k}$ in each retained block with fixed $k>3/H$. Replacing the field by grid values at thresholds shifted by $\pm u^{-2}$ costs $o(1)$ even after summing over blocks. Indeed within a cell the raw increments have maximal standard deviation $O(u^{-kH})$ and expected absolute supremum $O(u^{-kH})$ by dyadic refinement (sum the expected maxima at successive meshes). Gaussian concentration gives a per-cell bound $C\exp(-c_1 u^{2kH-4})$. The number of cells is $O(Nu^{2k})$.
+
+Compare the normalized grid with copies independent across blocks, retaining all covariances within each block. The Gaussian comparison inequality [4] bounds the difference of the two joint survival probabilities by
+\[
+ C_\gamma N u^{4k}
+ \exp\left(-\frac{(u-u^{-2})^2}{1+\rho_\gamma}\right)=o(1).
+\]
+Indeed the comparison sums absolute correlations over pairs in distinct blocks times the displayed exponential. The correlation bound is summable over the block separation. The shifts leave (1) unchanged at leading order. This proves the product approximation. Send $\gamma\downarrow0$ and $R\to\infty$ to get (2).
+
+\sect{An exact link to the spring}
+For $p>H$ consider the operator on $L^2([a,\infty))$ with kernel
+\[
+ C_a(t,v)=\mathbf1_{\{a\le v\le t\}}
+ \exp\big((\sigma[B(t)-B(v)]-\eps t^p)/2\big).
+\]
+As in [1], $T_\de\le a$ exactly when $\norm{C_a}_{\op}\le1$. In fact the norm condition means $\int MkU^2\le\int M(U')^2$ for $U(a)=0$ with finite right side. A never-turning kick gives this inequality by completing the square with $y/x$, whose derivative is $-Mk-(y/x)^2/M$. The endpoint term vanishes at $a$ since $U^2=o(t-a)$. If the kick turns, hold its displacement constant thereafter to violate the inequality. The kernel is Hilbert--Schmidt by the path bound on page 5. Restriction to later ages decreases the norm continuously to zero, giving a closed ray of admissible kick times.
+
+\newpage
+\topline{04 / TRANSFER}{What a rare rise does to a kick}
+Use the same path for all $\de$. Almost surely, $\sup_{v\le t}|B(v)|=O(t^H\log t)$ for large $t$ by self-similarity and Gaussian tails on dyadic intervals. The oscillation on every $[j,j+3]$ is eventually $O(\sqrt{\log j})$ by stationary increments, Gaussian tails and Borel--Cantelli.
+
+Set $K=L^{4/H}$ and $\eta=L^{-2}$. Allow either fixed $c>0$ or $c^2/2=\bH+O(1)$. Let $\A_\pm(a)$ be the event that
+\[
+ Y(s)\le(1\pm\eta)c e^{\de s}\quad\text{for all }s\ge\log a.
+\]
+On a probability-one set, uniformly for $a\ge K$ and all sufficiently small $\de$,
+\[
+ \A_-(a)\ \Longrightarrow\ T_\de\le a\ \Longrightarrow\
+ \A_+(ae^{L^2}). \tag{3}
+\]
+On $\A_-(a)$ the squared kernel is bounded by $e^{-\eps\eta t^p}$. In fact the entire squared Hilbert--Schmidt norm of the output at $t\ge a$, even allowing every input $v\in[0,t]$, is bounded by
+\[
+ \int_K^\infty t e^{-\eps t^H/L^2}\dd t=o(L^{-m})\qquad\text{for every fixed }m>0.
+\]
+For the converse suppose there is a violating rise at $t\ge ae^{L^2}$ from a minimum at $v$. Replacing $v<a$ by $a$ costs at most $O(\sigma a^H\log a)$ in the exponent. Relative to $\eps\eta t^p$ this is at most $C L^2 e^{-HL^2}\sup_{a\ge1}a^{-\de}\log(a)/c=o(1)$. A local oscillation of size $O(\sigma\sqrt{\log t})$ is also negligible at that scale. Thus the adjusted starting point $v_*$ is more than two time units before $t$. On $[t-1,t]\times[v_*,v_*+1]$ the squared kernel exceeds one. Testing on the indicator of the input interval proves (3).
+
+\sect{First consequence for fixed noise}
+Set $a=(\sqrt{2(\bH+x)}/c)^{1/\de}$, which eventually exceeds $K$. By stationarity, both outside probabilities in (3) tend to $\G(x)$ by (2), since $\eta L\to0$ and $\de L^3\to0$. This proves result A.
+
+\sect{Second consequence for vanishing noise}
+Use $y$ as a scalar parameter here, distinct from the time-dependent flux $y(t)$. Set $c^2/2=\bH+y+o(1)$ for fixed $y\in\R$. The same test age exceeds $K$ for $x>y$, while for $x<y$ the centered variable cannot be that small. Also (3) gives $\Prob(T_\de\le K)\to\G(y)$. In particular
+\[
+ \boxed{2\de L\log(1\vee T_\de)\ \Longrightarrow\ (G-y)_+.} \tag{4}
+\]
+Indeed $a=\exp(w/(2\de L))$ gives $c^2a^{2\de}/2=\bH+y+w+o(1)$ for fixed $w>0$. The atom in (4) leaves one question. How close is the early group to the deterministic cutoff?
+
+\sect{What has to be tuned?}
+The relevant parameter compares the deterministic cost of a rare rise to the number of chances it has to occur. For example $\sigma=\eps/\sqrt{2(\bH+y)}$ realizes the specified scaling for all sufficiently small $\de$. At fixed $y$, changing $\sigma$ by a relative amount of order $1/L$ can change the limiting fraction by a finite amount. This is why the subleading term in $\bH$ matters even though $\sigma\sim\eps/\sqrt{2L}$.
+
+\newpage
+\topline{05 / LOCAL RESPONSE}{The early group has a Gaussian profile}
+Let $k_0(t)=e^{-\eps t^H}$. Assume the deterministic solution $w$ with $w''+k_0 w=0$, $w(\infty)=1$, $w'(\infty)=0$ has a last zero $t_0>0$. Put $C=w'(t_0)>0$. With the tuning on page 5, \textbf{proposed result B} is (4) together with the following local law for every fixed $z\in\R$,
+\[
+ \boxed{\displaystyle
+ \lim_{\de\downarrow0}\Prob\{T_\de\le t_0+\sigma z\}
+  =\G(y)\,\Prob\{Z\le z\},\quad
+ Z=C^{-2}\int_{t_0}^\infty ww'\dd B .} \tag{5}
+\]
+Here $Z$ is centered Gaussian, defined by integration by parts. It is nondegenerate. For $H=1/2$ use the isometry. Otherwise $\operatorname{Cov}(Z,B(t_0))$ is nonzero since $ww'>0$ after $t_0$ and $H(t^{2H-1}-(t-t_0)^{2H-1})$ has constant strict sign there.
+
+\sect{Truncate the stiffness at $K$}
+Consider both $k$ and $(1+\sigma^2)k$ cut off after $K$, with last bounded-mode zeros $T_K$ and $T_K^+$. The solution for the first case with terminal data $(1,0)$ satisfies
+\[
+ w_K(t)=1-\int_t^K k(v)w_K(v)\int_t^v e^{\sigma(B(v)-B(r))}\dd r\dd v .
+\]
+In either case the last zero is the earliest kick avoiding a turn strictly before $K$, allowing equality at $K$. Indeed the Wronskian $w_K y-Mw_K' x$ for that problem would be negative at a premature turn after this zero. For a never-turning earlier kick it would be negative at the zero and nonnegative at $K$. This also proves the truncated norm test on page 4, using the constant extension after a turn strictly before $K$.
+
+Almost surely $\sigma\log K\to0$ and the path bound on page 5 gives an integrable majorant $C_B(1+v)^m e^{-\eps v^H/2}$ for the kernels and their first two noise derivatives on $[t_0/2,K]$, for a sufficiently large fixed $m$. A derivative with respect to $p$ adds at most polynomial growth on $v\ge t_0/2$. The missing deterministic and linear tails after $K$ are smaller than any power of $L^{-1}$. The backward Volterra iterates have the factorial bound $\norm{g}_1^n/n!$ for such a majorant $g$. Thus in both cases $w_K=w+\sigma u+O_B(\sigma^2+\de)$ uniformly on this interval, also for the first derivative by differentiating the integral.
+
+The linear response satisfies $u''+k_0u=-w'B'$ in distributions with vanishing terminal data at infinity. Integrating $(wu'-w'u)'=-ww'B'$ gives $-u(t_0)/C=Z$. Simplicity and uniform convergence exclude spurious later zeros, so
+\[
+ \max\{|T_K-t_0-\sigma Z|,\,|T_K^+-t_0-\sigma Z|\}=o_B(\sigma),
+\]
+where the subscript indicates an almost sure remainder on the same path. The deterministic mode exists by the same backward integral argument with $\sigma=0$.
+
+\newpage
+\topline{06 / THE TWO SCALES}{Separating the local shift from late extremes}
+Fix $a=t_0+\sigma z$. Almost surely for small enough $\de$,
+\[
+ \{T_K^+\le a\}\cap\A_-(K)\ \subseteq\ \{T_\de\le a\}\
+ \subseteq\ \{T_K\le a\}\cap\A_+(Ke^{L^2}). \tag{6}
+\]
+For the lower inclusion the squared operator norm from outputs before $K$ is at most $1/(1+\sigma^2)$, since the stronger truncated spring passes its norm test. Outputs after $K$ contribute $o(\sigma^2)$ by page 5. Add their squared norms on disjoint intervals. The upper inclusion follows by restriction and (3) at $K$.
+
+\sect{Independence in the limit}
+Both wall events in (6) have limiting probability $\G(y)$ by (2). The earlier, smaller wall event is contained in the later, larger one. Their symmetric difference thus has probability tending to zero. For the latter event write
+\[
+ B(t)=B^\perp(t)+g(t)Z,\qquad
+ g(t)=\operatorname{Cov}(B(t),Z)/\operatorname{Var}(Z).
+\]
+The Gaussian process $B^\perp$ is independent of $Z$. Integration by parts in $Z$ gives $|g(t)|\le C(1+t^{(2H-1)_+})$. Indeed the covariance with $B(r)$ has this bound times a polynomial in $1+r$, and $(ww')'$ decays faster than any inverse power. For $s\ge\log K+L^2$, replacing $B$ by $B^\perp$ in $X$ therefore costs at most $C|Z|e^{-\min(H,1-H)L^2}$ uniformly in $v$. Bracket with walls shifted by another relative $\pm\eta$. Both have the same limit by (2). The event for $B^\perp$ is thus asymptotically equivalent and independent of $Z$. The indicators for the two local events in (6) converge almost surely to $\mathbf1_{\{Z\le z\}}$ because $\Prob(Z=z)=0$. This proves (5).
+
+\sect{What the split means}
+For each fixed $a>t_0$, the same inclusions give $\Prob(T_\de\le a)\to\G(y)$, and for $a<t_0$ the limit is zero by monotonicity and (5). Conditional on $T_\de\le K$, the centered and scaled local cutoff converges in law to $Z$. For example at $y=0$, $\G(0)=1/e$. The larger group pushes the median out to logarithmic ages of order $1/(\de L)$, even as the noise vanishes.
+
+\note{\textbf{A median transition.} Let $y_m=-\log\log 2$. For $y<y_m$ the median $m_\de$ satisfies $2\de L\log(1\vee m_\de)\to y_m-y$ by (4). For $y>y_m$, $(m_\de-t_0)/\sigma$ tends to the $\big(1/(2\G(y))\big)$ quantile of $Z$ by (5). At $y=y_m$ the unspecified $o(1)$ in the tuning may matter. Page 9 treats exact Brownian tuning.}
+
+\sect{Two quantiles on different scales}
+When $y=0$, the 25th percentile obeys $q_{0.25}=t_0+\sigma F_Z^{-1}(e/4)+o(\sigma)$, whereas the median satisfies
+\[
+ \log m_\de\sim\frac{-\log\log 2}{2\de\log(1/\de)} .
+\]
+Here $F_Z$ denotes the CDF of the Gaussian response. A numerical experiment that follows only the central part of the local peak can therefore miss the median entirely. For any fixed $a>t_0$, the predicted probability that a kick still turns tends to $1-1/e$.
+
+\newpage
+
+\topline{07 / BROWNIAN BOUNDS}{A quantitative comparison for the spring}
+For this page and the next take $H=1/2$, $p=1/2+\de$, $0<\de<1/2$ and $a\ge e^2$. Write $F(a)=\Prob(T_\de\le a)$, $u=ca^\de$ and
+\[
+ \eta_a=\frac{16\sqrt{\log a}+3\log(a)/\sigma}{ca^p},\qquad
+ E_a=4(a^{-4}+a^{-3}/3),\qquad b_v(s)=v e^{\de s}(1+e^{-s})^p .
+\]
+For $\eta_a<1$, the comparison in [1, p.~6] gives
+\[
+ S(u(1-\eta_a))\le F(a)\le S(u(1+\eta_a))+E_a .
+\]
+Here $S(v)$ is the probability that a stationary Ornstein--Uhlenbeck process $U$ with correlation $e^{-|h|/2}$ satisfies $|U_s|\le b_v(s)$ on the entire real line. The comparison uses fresh Brownian increments after the kick and L\'evy's identity. The errors allow for a rise to persist long enough to make the operator norm exceed one.
+
+\sect{Keep the whole wall}
+Write $\pi$ for standard Gaussian measure and $\mathcal L f=(f''-xf')/2$. On $(-z,z)$ let $\lambda(z)$ be the first Dirichlet eigenvalue of $-\mathcal L$ and $f_z$ its even positive mode normalized to 1 at zero and extended by zero. Set $Q(z)=\int f_z^2\dd\pi$ and $m=\min_s b_v(s)=b_v(-\log(2\de))$. Then
+\[
+ \boxed{Q(m)e^{-\Lambda}\le S(v)\le e^{-\Lambda},\qquad
+ \Lambda=\int_\R\lambda(b_v(s))\dd s .} \tag{7}
+\]
+For $z_2>z_1$ set $f_i=f_{z_i}$ and $\rho(x)=e^{-x^2/2}$. On $[0,z_1)$,
+\[
+ [\rho(f_2'f_1-f_1'f_2)]'=2(\lambda(z_1)-\lambda(z_2))\rho f_1 f_2\ge0 .
+\]
+Thus $f_2/f_1$ increases from one and $f_2\ge f_1$ everywhere. For the upper bound replace the wall on each time cell by its maximum. A killed semigroup over length $h$ at level $z$ has $L^2(\pi)$ norm $e^{-h\lambda(z)}$. Bound the stationary survival by the product of these norms.
+
+For the lower bound condition at the wall minimum. By reversibility and the Markov property the two outward processes are conditionally independent OU processes. On each side use left endpoint levels moving away from the minimum. Apply the killed operators backwards, starting with terminal 1 bounded below by the last eigenfunction. At every interface the later eigenfunction dominates the earlier one. Each side gives at least $f_m$ times its exponential factor. Multiply and integrate. Refine on finite intervals, then send both endpoints to infinity.
+
+\sect{Replacing eigenvalues by integrals}
+Put $D(t)=1-2\Psi(t)$ and $M_j(z)=\sqrt{2\pi}\int_0^z e^{t^2/2}D(t)^j\dd t$. Then
+\[
+ M_1^{-1}\le\lambda\le M_2^{-1},\qquad
+ 1-Q(z)\le2D(z)(M_1(z)/M_2(z)-1).
+\]
+The mean exit function $g=M_1(z)-M_1(|x|)$ inside, zero outside, solves $-\mathcal Lg=1$ on $(-z,z)$. Its stationary integral is $M_2(z)$ by Fubini. With all integrals against $\pi$, $\int f_z=\lambda\int gf_z\le\lambda M_1\int f_z$, while $\lambda\le\int g/\int g^2\le1/M_2$. Integrating the mode equation twice gives $1-f_z(x)\le\lambda(z)M_1(|x|)$ inside. Thus $1-\int f_z\le1-D(z)+\lambda(D(z)M_1(z)-M_2(z))$. Use $1-f_z^2\le2(1-f_z)$ and the upper rate bound to conclude.
+
+\newpage
+\topline{08 / CRITICAL MEDIAN}{When exactly half the mass stays local}
+Let $H=1/2$, $\eps>0$ fixed, $b=b_{1/2}=L-\frac12\log(4\pi L)$ and $y_m=-\log\log 2$. Choose the \key{exact tuning} $c^2/2=b+y_m$ for every sufficiently large $L$. The leading-order law gives an atom of mass $1/2$ at zero on the log scale. It leaves the median undecided.
+
+\note{\textbf{Proposed result C.} For every median $m_\de$,
+\[
+ \boxed{8\de L^2\log m_\de
+  =\log(4\pi L)-2y_m-4+O\left(\frac{(\log L)^2}{L}\right).} \tag{8}
+\]
+In particular $m_\de\to\infty$ while $2\de L\log m_\de\to0$. This refines the Brownian case of the median transition on page 7. The unspecified $o(1)$ allowed in (4) need not preserve (8).}
+
+\sect{A controlled approximation close to the median}
+Set $K=L^8$. For $a\ge K$, the error terms on page 8 decrease with $a$. Write $u=ca^\de$, $u_\pm=u(1\pm\eta_K)$ and $I_j(v)=\de^{-1}\int_v^\infty\dd z/(z M_j(z))$. For any such $a$ and sufficiently large $L$,
+\[
+ \begin{split}
+ Q_*(u_-)\exp(-(1+2\de)I_2(u_-))&\le F(a)\\
+ &\le \exp(-I_1(u_+e^{\de L}(1+\de)^p))+E_K ,
+ \end{split} \tag{9}
+\]
+where $Q_*(z)=\max(0,1-2(M_1(z)/M_2(z)-1))$. Indeed the minimum exceeds $u_-$ on the lower wall. Use $b_v(s)\ge ve^{-s/2}$ to the left of zero and $b_v(s)\ge ve^{\de s}$ to the right. For the other direction retain $s\ge L$, where $b_v(s)\le ve^{\de s}(1+\de)^p$.
+
+For $j=1,2$, $M_j(z)$ equals $(z\phi(z))^{-1}(1+z^{-2}+O(z^{-4}))$. This follows by two endpoint integrations by parts away from zero, since replacing $D^j$ by 1 costs $O(\log z)$ by Mills' inequality. A further Gaussian tail integration gives
+\[
+ I_j(v)=\frac{\phi(v)}{\de v}\left(1-\frac{2}{v^2}+O(v^{-4})\right).
+\]
+Write $u^2/2=b+y_m+r$, $0\le r\le 2\log L/L$. Here $1-Q_*(u_-)=O(\de L\log L)$ by the same $O(\log z)$ estimate. Since $\eta_K=O(\log L/L^4)$, all argument shifts in (9) change $v^2/2$ by $O(\log L/L^3+\de L^2)$. In particular $\log I_j(u)=L-u^2/2-\tfrac12\log(2\pi)-\log u-2/u^2+O(u^{-4})$. The probabilities stay away from zero and one, so (9) gives uniformly
+\[
+ \log[-\log F(a)]
+ =-y_m-r+\frac{\log(4\pi L)-2y_m-4}{4L}
+      +O\left(\frac{(\log L)^2}{L^2}\right).
+\]
+The value at probability $1/2$ is $-y_m$. Bracket it by choosing $r$ equal to the correction plus or minus a sufficiently large multiple of the remainder. Both ages exceed $K$. Monotonicity and $\log a=\log(1+r/(b+y_m))/(2\de)$ now give (8).
+
+\newpage
+\topline{09 / BROWNIAN CHECKS}{Checking two distinct tunings}
+Take $\eps=1$, $H=1/2$ and set $c^2/2=b_{1/2}$ exactly. Backward DOP853 integration of the deterministic equation on page 6 from terminal ages 1,600 and 4,000 yields $t_0\simeq21.267664$ and $\operatorname{sd}(Z)\simeq36.521601$ in both runs. For the latter use $C^{-4}\int_{t_0}^\infty (ww')^2\dd t$ for the variance. The deterministic example at $p=0.51$ in [1] uses a different stiffness.
+
+\sect{Check the predicted weight without sampling rare paths}
+At $K=L^8$, apply the Brownian comparison [1, p.~6] with $E=4(K^{-4}+K^{-3}/3)$, $\eta_0=(16\sqrt{\log K}+3c\log K)/(cK^p)$ and walls $b_\pm(s)=c(1\pm\eta_0)K^\de e^{\de s}(1+e^{-s})^p$. The spectral inequality (7) gives the following expressions bracketing $\Prob(T_\de\le K)$, with $m=\min b_-$ and $D(t)=1-2\Psi(t)$,
+\[
+ M_j(z)=\sqrt{2\pi}\int_0^z e^{t^2/2}D(t)^j\dd t,\qquad
+ Q_0=\max\left\{0,1-2D(m)\left(\frac{M_1(m)}{M_2(m)}-1\right)\right\},
+\]
+\[
+ Q_0\exp\left(-\int_\R\frac{\dd s}{M_2(b_-(s))}\right)
+ \ \le\ \Prob(T_\de\le K)\ \le\
+ \exp\left(-\int_\R\frac{\dd s}{M_1(b_+(s))}\right)+E .
+\]
+\begin{center}
+\begin{tabular}{crrrr}
+\toprule
+$L=\log(1/\de)$ & 8 & 16 & 32 & 48\\
+\midrule
+Lower expression & 0.31175 & 0.34903 & 0.36035 & 0.36267\\
+Upper expression & 0.47086 & 0.37412 & 0.36424 & 0.36396\\
+\bottomrule
+\end{tabular}
+\end{center}
+\captext{The entries use floating point quadrature, without interval rounding. The limiting $1/e\simeq0.36788$ need not lie in a finite-$L$ interval. The script \texttt{checks.py} uses $[-8,40]$ and the exponential part of the right wall to level 14. Moving the split to 32 changes these values by less than $10^{-9}$. This checks the Brownian case only.}
+
+\sect{At the 50--50 tuning}
+Now set $c^2/2=b_{1/2}+y_m$. Solve each side of (9) for probability $1/2$ in the variable $S=8\de L^2\log a$. The resulting values bracket the scaled median up to quadrature error. The asymptotic column is the explicit term on the right of (8).
+\begin{center}
+\small
+\begin{tabular}{rrrr}
+\toprule
+$L$ & Upper CDF crossing & Lower CDF crossing & Asymptotic $S$\\
+\midrule
+32  & 0.54432 & 2.01574 & 1.26373\\
+64  & 1.80281 & 2.22534 & 1.95688\\
+128 & 2.64683 & 2.76671 & 2.65003\\
+256 & 3.37117 & 3.40482 & 3.34318\\
+512 & 4.06359 & 4.07294 & 4.03632\\
+\bottomrule
+\end{tabular}
+\end{center}
+The asymptotic expression omits a remainder and can lie outside the finite bracket. At $L=512$ it is within one percent of both estimates. To avoid forming $a$, \texttt{median.py} evaluates $u=c\exp(S/(8L^2))$ directly. It sets $v=(z^2-u^2)/2$ in the integral and removes the Gaussian exponential inside $M_j$. Moving the $v$ cutoff from 48 to 64 changes each reported crossing by less than $10^{-7}$.
+
+\newpage
+\topline{10 / FRACTIONAL CHECKS}{Testing the Gaussian response on the same path}
+The local part of (5) can be checked separately from the probability of an extreme event. Freeze $p=H$, $\eps=1$ and truncate the stiffness at $R=28^{1/H}$. This finite system has a last zero $T_R(\sigma)$ for all simulated paths. The full noisy problem at $p=H$ is oscillatory, so this experiment measures only the response of the truncated problem.
+
+\sect{An independent covariance calculation}
+Let $t_R$ denote the truncated deterministic last zero and $w_R$ the bounded mode with data $(1,0)$ at $R$. With $h=R/n$, $s_i=(i+1/2)h$ set
+\[
+ g_i=\mathbf1_{\{s_i>t_R\}}\frac{w_R(s_i)w_R'(s_i)}{w_R'(t_R)^2},
+ \quad Z_h=\sum_{i=0}^{n-1}g_i[B((i+1)h)-B(ih)].
+\]
+Compute the exact variance $g^\top\Sigma g$ for this discrete functional, where
+\[
+ \Sigma_{ij}=\tfrac12 h^{2H}\big(|k+1|^{2H}-2|k|^{2H}+|k-1|^{2H}\big),\quad k=i-j .
+\]
+Use a circulant embedding of size $2n$ with the same first $n$ lags. The code checks nonnegative eigenvalues before sampling. Solve for the noisy zero backwards using the exact propagator with $M$ and $k$ frozen at cell midpoints. Subtract the zero on the same mesh at $\sigma=0$, calling the result $\Delta_h$. Each path supplies both $\Delta_h$ and $Z_h$.
+
+\sect{Results for 2,048 paths at each Hurst index}
+The three columns of RMS errors use $\sigma t_R^H=0.04,0.02,0.01$. The final column measures the mesh change at $0.01$ by pairing adjacent increments of the same paths.
+\begin{center}
+\small
+\begin{tabular}{rrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{RMS of $\Delta_h-\sigma Z_h$} & RMS of\\
+$H$ & $\operatorname{sd}(Z_h)$ & 0.04 & 0.02 & 0.01 & $\Delta_h-\Delta_{2h}$\\
+\midrule
+0.4 & 314.650 & 0.05942 & 0.01485 & 0.003712 & 0.001201\\
+0.5 & 36.522  & 0.01388 & 0.00346 & 0.000865 & 0.000129\\
+0.7 & 4.063   & 0.01456 & 0.00363 & 0.000906 & 0.000010\\
+\bottomrule
+\end{tabular}
+\end{center}
+With $n=16{,}384$, halving the noise reduces the residual by about a factor of four in these runs. Discretization is most visible at $H=0.4$. At the weakest noise the measured standard deviations of $\Delta_h/\sigma$ are $316.10$, $36.11$ and $4.16$ respectively. These checks concern the local response. They cannot establish the fractional extreme-value law on an infinite horizon.
+
+\sect{What remains open}
+The proof uses a fixed $H$. The behavior as $H$ approaches $1/2$ jointly with $\de$, a rate for the fractional law and a fractional counterpart of the median refinement (8) merit further study. Reproduction instructions, including the numerical tables, are in the \href{https://github.com/oyvindar/noisy-aging-spring/tree/main/research/fractional-crossover}{project repository}.
+
+\newpage
+\topline{11 / PROOF GUIDE}{Assumptions, checks and references}
+\sect{Which result applies?}
+\textbf{Fixed noise.} For fixed $\sigma,\eps>0$ and fixed $H\in(0,1)$, let $\de=p-H$ decrease to zero from above. The Gumbel law on page 2 applies to the transformed threshold of a family of kicks. A single trajectory has its own last crossing time.
+
+\textbf{Vanishing noise.} For $c^2/2=b_H+y+o(1)$ the log age has limit (4). If the deterministic bounded mode at $p=H$ has a positive last zero, (5) resolves the local part of the distribution. The weight $1/e$ is specific to $y=0$. The split at the median uses $y_m=-\log\log 2$, a different tuning.
+
+\textbf{Exact median tuning.} Result (8) uses $H=1/2$ and exact equality in the tuning. It depends on the two-sided Brownian control (7). The rate in (8) makes no assertion for general $H$.
+
+\sect{Three steps to review}
+\textbf{Fixed-block asymptotics.} For the covariance expansion on page 2, the two changes of endpoint are computed on disjoint intervals separated by a distance of order one. The cross term is of second order, hence negligible for fixed $H<1$. The coefficient $A_H$ uses the standard normalization $\operatorname{Var}(B(1))=1$.
+
+\textbf{Decoupling.} Grid comparison on page 4 is applied to the Gaussian field before maximizing over starting points. If the grid vectors contain linear dependencies, add independent Gaussian noises of variance $\tau^2$, renormalize and let $\tau\downarrow0$ at each finite grid. The within-block correlations agree, and the comparison sum involves only distinct blocks. A finite union of threshold equalities has probability zero.
+
+\textbf{Local and late events.} The local linear functional uses the same noise as the late excursions. Page 7 projects out that single Gaussian direction and controls the uniform change in the late field. This is the independence required to multiply the limiting probabilities.
+
+\sect{References}
+{\small
+\newcommand{\refitem}[2]{\par\hangindent=1.8em\hangafter=1\makebox[1.8em][l]{\textbf{[#1]}}#2\par}
+\refitem{1}{\O.~A. Roth, \href{https://github.com/oyvindar/noisy-aging-spring/blob/33797645e393c506d9cdb7141893b5b919aec141/research/critical-limit/near-critical-kicks.pdf}{\emph{How late can an aging spring turn back?}} Model, operator criterion and Brownian limit.}
+\refitem{2}{K. D\k{e}bicki, E. Hashorva and L. Ji, \href{https://arxiv.org/abs/1405.2952}{\emph{Extremes of a class of nonhomogeneous Gaussian random fields}}, Theorem 2.2 and Remark 2.3.}
+\refitem{3}{J. M. P. Albin and H. Choi, \href{https://publications.lib.chalmers.se/records/fulltext/local_138459.pdf}{\emph{A new proof of an old result by Pickands}}, 2010.}
+\refitem{4}{W. V. Li and Q.-M. Shao, \href{https://doi.org/10.1007/s004400100176}{\emph{A normal comparison inequality and its applications}}, Theorem 2.1. See also Z. Tan, \href{https://doi.org/10.1017/jpr.2017.36}{\emph{Limit laws on extremes of nonhomogeneous Gaussian random fields}}.}
+\refitem{5}{N. Karagodin and M. Lifshits, \href{https://arxiv.org/abs/2012.03222}{\emph{On the distribution of the last exit time over a slowly growing linear boundary for a Gaussian process}}. See also N. Karagodin on \href{https://arxiv.org/abs/2110.01046}{nonlinear boundaries}. Related last-exit problems. Equations (1)--(3) address the moving boundary for the spring directly.}
+}
+\note{\small\textbf{Status and credit.} This is an AI-assisted research draft in the project of \O yvind Andr\'e Roth. ChatGPT developed the arguments, code and figures in collaboration with him. The claims have not been independently reviewed. Corrections are welcome.}
+\end{document}
