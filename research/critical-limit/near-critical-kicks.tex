@@ -48,10 +48,10 @@
 {\sffamily\large\color{teal}Random friction near the oscillation threshold\par}
 \medskip
 
-Kick a spring from equilibrium with positive velocity. For a spring whose stiffness fades as $e^{-\eps t^p}$, let $T$ be the earliest kick time from which the velocity will stay positive forever, varying the kick on a single path of random friction. The question here is how $T$ grows as $p$ decreases to the Hurst index $H$ of the integrated friction.
+With stiffness $e^{-t^{0.51}}$ and no friction, a kick from equilibrium after about $17.8$ never turns back. With unit Brownian friction, the estimated median cutoff is near $10^{38}$ in the same units. Define $T$ as the earliest kick time for which the velocity stays positive forever, varying the kick on one friction path.
 
 \sect{Two competing time scales}
-Put $\de=p-H>0$ and keep $\eps,\sigma>0$ fixed. Balancing the typical noise $\sigma t^H$ against the drop $\eps t^p$ in log stiffness gives the scale $(\sigma/\eps)^{1/\de}$. This balance misses rare rises in the integrated friction. For every fixed $H\in(0,1)$ we obtain, almost surely as $\de\downarrow0$,
+For stiffness $e^{-\eps t^p}$ and Hurst index $H$, put $\de=p-H>0$ and fix $\eps,\sigma>0$. Balancing the typical noise $\sigma t^H$ against the drop $\eps t^p$ in log stiffness gives the scale $(\sigma/\eps)^{1/\de}$. This balance misses rare rises in the integrated friction. For every fixed $H\in(0,1)$ we obtain, almost surely as $\de\downarrow0$,
 \[
  \boxed{\displaystyle
  \de\log(1\vee T)=\log(\sigma/\eps)
@@ -62,7 +62,7 @@ Here $1\vee T=\max(1,T)$ keeps the logarithm defined even at zero. For small $\d
 \begin{center}
 \includegraphics[width=.94\linewidth]{median.png}
 \end{center}
-\captext{\textbf{An example at finite parameters.} For Brownian friction, $p=0.51$ and $\sigma=\eps=1$, pages 6--8 bound the median of the actual spring between $10^{30}$ and $10^{48}$. The curve estimates a related Brownian boundary probability. The two triangles show conservative probability inequalities for the spring. All times use the dimensionless units of the model.}
+\captext{\textbf{An example at finite parameters.} At $p=0.51$ and $\sigma=\eps=1$, the triangles put every median between $10^{36}$ and $10^{43}$ (pages 6--8). The curve estimates the probability of no turn. Page 9 bounds the error from replacing the spring by a Brownian boundary problem. Page 10 checks the numerical solution.}
 
 \note{\small\textbf{Scope.} This working paper extends the \href{https://github.com/oyvindar/noisy-aging-spring}{noisy aging spring} model inspired by Steven Strogatz's challenge. The pathwise growth law and the finite Brownian bounds have separate proofs. The note was prepared with AI assistance and has not been independently reviewed.}
 \newpage
@@ -260,33 +260,92 @@ Let $\ell\ge1/M_2(u)$ with $2\ell<1$. The sum of the left-endpoint eigenvalues i
 For every $z>0$, $M_1(z)\le2/(z\phi(z))$ by $t^2\le zt$ on $[0,z]$. For $z\ge2.25$, $M_2(z)\ge 1/(2z\phi(z))$. Indeed, restrict the integral to $[1.5,z]$, use $D(1.5)>0.82$ and $t^2\ge z^2-2z(z-t)$. The resulting factor $0.82^2(1-e^{-z(z-1.5)})$ exceeds $1/2$. Hence $I_1\ge\Psi(u)/(2\de)$ for all $u$. For $u\ge2.25$ use $I_2\le2\Psi(u)/\de$ and $\ell=2u\phi(u)$.
 
 \newpage
-\topline{07 / FINITE CHECK}{A median bound and a numerical estimate}
-Take $p=0.51$, $H=0.5$, $\sigma=1$. The same arithmetic proves both rows below. The two columns give probabilities on opposite sides of one half.
+\topline{07 / FINITE CHECK}{Where is the median?}
+Take $p=0.51$, $H=0.5$, $\sigma=1$. For each row below, the probability of never turning is less than one half at the earlier time and greater than one half at the later time. Every median of $T$ lies strictly between them.
 \begin{center}
 \begin{tabular}{llll}
 \toprule
 $\eps$ & Typical balance & Earlier kick & Later kick\\
 \midrule
-$1$ & $1$ & $F(10^{30})<0.412$ & $F(10^{48})>0.55$\\
-$0.1$ & $10^{100}$ & $F(10^{130})<0.412$ & $F(10^{148})>0.55$\\
+$1$ & $1$ & $F(10^{36})<0.489$ & $F(10^{43})>0.504$\\
+$0.1$ & $10^{100}$ & $F(10^{136})<0.489$ & $F(10^{143})>0.504$\\
 \bottomrule
 \end{tabular}
 \end{center}
-Here $F(a)$ is the probability of no turn after a kick at $a$. The typical balance gives $(\sigma/\eps)^{1/\de}$. Reading that scale as a median would miss the growing random multiplier. The inequalities bracket every median. They do not bound the range of every realization.
+At all four ages $\eta_a<10^{-9}$ and $E_a<10^{-80}$. The upper argument $c(1+\eta_a)a^\de e^{\de r_0}(1+2\de)^p$ on page 6 is below $2.407$ at either earlier kick. The lower argument $c(1-\eta_a)a^\de$ exceeds $2.691$ at either later kick. These comparisons can be checked by taking 100th powers.
 
-\sect{Checking the numbers without simulating the future}
-At all four times $\eta_a<10^{-9}$ and $E_a<10^{-80}$. At either earlier kick the upper argument on page 6 is less than $2.1$. Thus
+\sect{Integrating the eigenvalue bounds}
+The simple normal-tail estimates on page 7 give a wider bracket, $10^{30}$ to $10^{48}$ for $\eps=1$. Retaining the integrals instead gives
 \[
- F(a)\le\exp(-\Psi(2.1)/0.02)+E_a<0.412 .
+ I_1(2.407)>0.7157,\qquad I_2(2.691)<0.3266,\qquad
+ 1/M_2(2.691)<0.02682.
 \]
-At either later kick the lower argument is above $3$. Using $\Psi(3)<0.00136$ and $\phi(3)<0.00444$, the lower bound on pages 6--7 gives
+At the earlier kick $F(a)\le e^{-0.7157}+E_a<0.489$. At the later kick, $4\Psi(2.691)<0.0143$, hence
 \[
- F(a)\ge\exp\left[-\left(\sqrt{200\Psi(3)}
-             +\sqrt{\frac{12\phi(3)}{1-12\phi(3)}}\right)^2\right]-4\Psi(3)>0.55 .
+ F(a)\ge\exp\left[-\left(\sqrt{0.3266}
+     +\sqrt{\frac{2(0.02682)}{1-2(0.02682)}}\right)^2\right]-0.0143>0.504 .
 \]
-The script \texttt{verify.py} checks the numerical margins by rational inequalities, including Taylor bounds for the normal integrals. It does not verify the mathematical proof.
 
-\sect{An independent numerical check of the Brownian proxy}
+\sect{Making the rounding direction explicit}
+The calculation in \texttt{verify.py} uses integer arithmetic and fractions. Define
+\[
+ g(z)=e^{z^2/2}\int_0^z e^{-t^2/2}\dd t
+ =\sum_{k=0}^\infty\frac{z^{2k+1}}{(2k+1)!!}.
+\]
+The series follows from $g'=1+zg$ and $g(0)=0$. The derivatives $M_1'=2g$ and $M_2'=4g^2/(\sqrt{2\pi}\,e^{z^2/2})$ are increasing by the original integral formulas. Use a mesh of $0.001$ on $[0,6]$. Right sums give an upper bound for $M_1$ and left sums a lower bound for $M_2$. Because $1/(zM_j(z))$ decreases, right sums with the upper $M_1$ give a lower bound for $I_1$, omitting the positive tail. Left sums with the lower $M_2$ give an upper bound for $I_2$ after adding $10^{-6}$, which exceeds $200\Psi(6)$ by Mills' inequality.
+
+All fixed-point steps round outwards to 24 decimal places. For both $g$ and $e^{z^2/2}$ the successive term ratios after term $k=96$ are below $1/5$ throughout the mesh. One quarter of that last term therefore bounds the remaining series. The script also bounds $\sqrt{2\pi}$ by Machin's formula and checks the normal and exponential margins with Taylor inequalities.
+
+\note{\small The orange triangles come from these one-sided sums. The median bracket is independent of the numerical solver that draws the teal curve.}
+\newpage
+\topline{08 / COMPARISON}{How close is the teal curve to the spring?}
+Fix $p=0.51$ and $\eps=\sigma=1$. Write $S_a(1)$ for the exact Brownian boundary probability. The error in using it in place of the spring probability satisfies
+\[
+ \boxed{\quad |F(a)-S_a(1)|<
+ \begin{cases}
+ 7\times10^{-9} & a\ge10^{23},\\
+ 3\times10^{-15} & a\ge10^{36}.
+ \end{cases}\quad}
+\]
+The second estimate covers the entire median bracket. These are probability errors, not bounds on the error in a quantile or on numerical discretization.
+
+\sect{Use the smaller additive shift}
+Put $d(t)=16\sqrt{\log t}+3\log t$. Before page 6 replaces the relative error by its value at $a$, the same proof brackets $F(a)$ by Brownian survival probabilities for the walls
+\[
+ b_\pm(r)=(a+r)^p\pm d(a+r)
+\]
+with the same $E_a$ added on the upper side. By L\'evy's identity the paths are $|B(r)|$. Temporarily ignore $r<q=a/64$. Since $d(t)/t^p$ decreases and is below $0.01$ for $t\ge10^{23}$, $b_-(r)\ge0.99\sqrt a$. The reflection principle bounds the lost probability by $4\Psi(7.92)$. For $a\ge10^{36}$ use $b_-(r)\ge2\sqrt a$, giving $4\Psi(16)$ instead.
+
+\sect{Translate one side at a time}
+Let $h$ increase linearly from zero to $d(a+q)$ on $[0,q]$ and equal $d(a+r)$ thereafter. For either sign, shifting $B$ by $h$ changes the probability of a one-sided wall event by at most $\norm{h'}_2/\sqrt{2\pi}$. Indeed, on a finite grid including zero the standardized increments are independent normals. Their vector of mean shifts has length $v\le\norm{h'}_2$ by Cauchy--Schwarz. Projecting onto that vector, the total variation distance is $1-2\Psi(v/2)\le v/\sqrt{2\pi}$. Take nested grids dense on $[q,\infty)$ and use continuity.
+
+For nested two-sided survival events, a difference requires a difference on at least one of the two sides. Apply the one-sided estimate to each, then restore the early interval once. Thus
+\[
+ |F(a)-S_a(1)|\le E_a+4\Psi(7.92)+2\norm{h'}_2/\sqrt{2\pi},
+ \qquad \norm{h'}_2^2\le \frac{64d(2a)^2+25}{a}.
+\]
+Here $d'(t)\le5/t$. The last bound decreases with $a$. Use $d(2\cdot10^{23})<300$ and $d(2\cdot10^{36})<400$ with the respective reflection bounds.
+
+\sect{The earlier part of the graph}
+As a separate numerical check, solve for the three walls $1,1\pm\eta_a$ on all 91 plotted ages. The largest absolute change is $5.39\times10^{-9}$ at $a=10^{15}$, both on the plotting grid and after refining the first 13 ages (256 to 512 cells, step $0.06$ to $0.03$). This sampled check gives no uniform guarantee on $[10^{15},10^{23})$.
+\newpage
+\topline{09 / NUMERICS}{Computing the two cutoffs}
+\sect{Without friction}
+For $k(t)=e^{-t^{0.51}}$, let $w$ tend to one at infinity with $w'(\infty)=0$. The integral equation $w(t)=1-\int_t^\infty (v-t)k(v)w(v)\dd v$ is a contraction on bounded functions on a sufficiently late tail. Truncating at $R$ gives $w(R)=1$, $w'(R)=0$ and converges uniformly on that tail (extend by one past $R$), then on compact intervals by continuous dependence.
+
+At and after the last zero $z$, $w'(t)=\int_t^\infty kw>0$. An earlier kick $x$ that never turned would have $x(z)>0$, so the constant $wx'-w'x$ would be negative at $z$. Yet $0<x(t)=O(t)$, $x'$ decreases to a nonnegative limit and $tw'(t)\to0$, a contradiction. Thus $z$ is the cutoff. We locate it by integrating backwards to the first zero.
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+Horizon $R$ & 500 & 1000 & 2000 & 5000\\
+\midrule
+Last zero & 17.796019744 & 17.796020599 & 17.796020599 & 17.796020599\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are numerical estimates in model units. The calculation in \texttt{compare.py} uses DOP853 with relative tolerance $10^{-12}$ and absolute tolerance $10^{-14}$.
+
+\sect{With unit Brownian friction}
 Compute $S_a(c)$ by the OU backward equation. With $x=|U_s|/b(s)$ on $[0,1]$, the generator at time $s$ is
 \[
  \mathcal L_s f=\frac{1}{2b(s)^2}f''-\frac{p}{1+e^{-s}}xf'.
@@ -295,7 +354,7 @@ Reflect at zero and absorb at one. Solve backward from survival one at a late ho
 \begin{center}
 \begin{tabular}{rrrrrr}
 \toprule
-Cells & Max step & $B$ & $S_{10^{30}}(1)$ & $S_{10^{48}}(1)$ & $\log_{10}$ proxy median\\
+Cells & Max step & $B$ & $S_{10^{30}}(1)$ & $S_{10^{48}}(1)$ & $\log_{10}$ estimated median\\
 \midrule
 128 & 0.100 & 9 & 0.114573 & 0.910237 & 37.95111\\
 256 & 0.050 & 9 & 0.114556 & 0.910164 & 37.95242\\
@@ -304,31 +363,30 @@ Cells & Max step & $B$ & $S_{10^{30}}(1)$ & $S_{10^{48}}(1)$ & $\log_{10}$ proxy
 \bottomrule
 \end{tabular}
 \end{center}
-\captext{This gives a proxy median near $10^{38}$ at $\eps=1$. The PDE has truncation and discretization errors. For $p=1$, the same code was checked against the exact Brownian bridge law [3] at three levels. The largest absolute CDF error on the finest grid was below $4\times10^{-6}$.}
+\captext{The estimated median is near $10^{38}$ at $\eps=1$. The PDE has truncation and discretization errors. For $p=1$, the same code was checked against the exact Brownian bridge law [3] at three levels. The largest absolute CDF error on the finest grid was below $4\times10^{-6}$.}
 
+
+\sect{How to reproduce the animation}
+Run \texttt{verify.py} for the one-sided sums, \texttt{ou\_check.py} for the table, \texttt{compare.py} for the wall shifts and quiet cutoff, and \texttt{plot.py} for the figure and bridge check. The script \texttt{animate.py} interpolates the saved curve linearly in $\log_{10}a$ and uses FFmpeg. The moving percentage is a numerical estimate. Shading marks the bracket for the median derived on page 8.
 \newpage
-\topline{08 / REPRODUCTION}{Reading the figures and checking the argument}
-\sect{What the animations show}
-The first animation compares two barriers from page 6 for $a=10^{30}$ and $10^{48}$. It uses $p=0.51$, $H=1/2$ and $\eps=\sigma=1$. The horizontal axis is $\log_{10}(r/a)$, so a step of one multiplies the elapsed time $r$ by ten. The normalized Brownian rise has the same law as $|U_s|$ at $s=\log(r/a)$. We sample a stationary OU process on this grid by the exact Gaussian recursion
-\[
- U_{j+1}=e^{-\Delta s/2}U_j+\sqrt{1-e^{-\Delta s}}\,\xi_j,
- \qquad \Delta s=0.005\log 10 ,
-\]
-with independent standard normals $U_0,\xi_0,\ldots$.
+\topline{10 / CONTEXT}{A last exit in logarithmic time}
+A late turn requires an unusually large rise of the integrated friction. In logarithmic time, the event on page 6 asks whether a stationary diffusion ever leaves a widening interval. Near $p=1/2$ its width grows slowly, so a rare exit at any one time can be likely over the whole future.
 
-Seed 193 was chosen to illustrate a crossing of the lower boundary. The same standardized trace is used for both comparisons. It is a coupling of the two boundary problems in law. It does not reconstruct two kicks on a common physical noise path. Crossings between grid points and beyond the displayed window can be missed.
+\sect{Related results on extremes}
+Karagodin and Lifshits [4] obtained a Gumbel limit for the last exit of a stationary Gaussian process above a slowly growing linear boundary. Karagodin [5] extended this analysis to a class of nonlinear boundaries. The common idea is to count the opportunities for a high excursion while the level changes slowly.
 
-The second animation follows the numerical curve on page 1. The moving percentage is the comparison probability $S_a(1)$ from the truncated moving-wall calculation. The two triangles are inequalities for the actual spring probability $F(a)$. The shading indicates the resulting interval for the median. It is not a confidence interval for the numerical method.
+Our question has two sides, since the rise has the law of the absolute value of a Brownian motion. The wall $u e^{\de s}(1+e^{-s})^p$ changes shape with $\de$, whereas [5] scales a fixed function by a small coefficient. Even the exponential tail has a second-to-first derivative ratio tending to $\de$ for fixed $\de$, outside the decay condition in [5]. We use neither theorem to justify the spring inequalities.
 
-\sect{What can be checked}
-The accompanying project includes the source, figure, both animations and Python scripts. Run \texttt{verify.py} for the arithmetic of the finite bounds. The refinement study and moving-wall curve are reproduced by \texttt{ou\_check.py} and \texttt{plot.py}. The rendering script \texttt{animate.py} uses the saved table and FFmpeg. See the accompanying README for the precise commands.
-
+\sect{What remains to check}
+The pathwise growth law on page 5 allows fluctuations of order $\log L$ in $W_\de$. The Brownian bounds on pages 6--7 are more precise. The separate extreme-value draft examines fluctuations of order one after centering and proposes a Gumbel limit for $H=1/2$. For other Hurst indices the reflected Brownian identity and the OU exit calculation are unavailable in this form. This note makes no claim about the corresponding fluctuation law.
 \sect{Background}
 {\small
 \newcommand{\entry}[2]{\par\noindent\hangindent=2em\hangafter=1\makebox[2em][l]{\textbf{[#1]}}#2\par}
 \entry{1}{\O.~A.~Roth. \href{https://github.com/oyvindar/noisy-aging-spring/tree/68f02d35d6c4bbe8443abf02728d2a87789ab12b}{\emph{A noisy aging spring}}. Model and oscillation threshold. The project responds to \href{https://x.com/stevenstrogatz/status/2136298446579757533}{Steven Strogatz's challenge} on the aging spring of E.~V.~Krisner and W.~C.~Troy, \href{https://doi.org/10.3934/dcds.2025102}{\emph{New insights into the behavior of the classic aging spring problem}}.}
 \entry{2}{J.~Pitman and M.~Yor. \href{https://www.stat.berkeley.edu/~aldous/205B/pitman_yor_guide_bm.pdf}{\emph{A guide to Brownian motion and related stochastic processes}}, Eq.~(78). L\'evy's identity for the Brownian rise above its running minimum.}
 \entry{3}{P.~Salminen and M.~Yor. \href{https://arxiv.org/abs/1012.2038}{\emph{On hitting times of affine boundaries by reflecting Brownian motion and Bessel processes}}, Corollary 5. At $p=1$, the proxy CDF at $u$ equals the CDF of the supremum of the absolute standard Brownian bridge at $u$.}
+\entry{4}{N.~A.~Karagodin and M.~A.~Lifshits. \href{https://arxiv.org/abs/2012.03222}{\emph{On the distribution of the last exit time over a slowly growing linear boundary for a Gaussian process}}. Theorem 2, arXiv:2012.03222.}
+\entry{5}{N.~Karagodin. \href{https://arxiv.org/abs/2110.01046}{\emph{A limit theorem for the last exit time over a moving nonlinear boundary for a Gaussian process}}. Theorem 1, arXiv:2110.01046.}
 }
 \note{\small\textbf{Status and credit.} This research draft extends the model in [1]. ChatGPT developed the proof arguments, text and numerical checks in collaboration with \O yvind Andr\'e Roth. The calculations use dimensionless time. The draft has not been peer reviewed and makes no priority claim.}
 \end{document}
