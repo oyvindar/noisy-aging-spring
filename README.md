@@ -20,10 +20,10 @@ Use $`z(t_*)=1`$ to set the reference time. Write $`\omega_*=\omega(t_*)`$ and $
 
 ```math
 r=\log z,\qquad b=\frac{z}{2\omega}\frac{d}{dt}(\varepsilon t^p)-1,\qquad
-\frac{dC}{dr}=-\frac{b}{2}C,\qquad C(r)=\sqrt{\frac{z\omega_*}{\omega}}\,C(0).
+\frac{dC}{dr}=-\frac{b}{2}C,\qquad C(r)=\sqrt{\frac{z\omega_*}{\omega}}\,C_*.
 ```
 
-The same factor follows from a classical change of dependent variable. The draft separates the perturbative RG step from the estimates needed to control its error.
+Here $`C_*`$ is the coefficient vector when $`z=1`$, or equivalently $`r=0`$. The same factor follows from a classical change of dependent variable. The draft separates the perturbative RG step from the estimates needed to control its error.
 
 ## 2. Continue past WKB
 
