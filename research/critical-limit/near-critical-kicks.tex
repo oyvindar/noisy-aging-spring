@@ -1,0 +1,334 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,top=2.2cm,bottom=2.25cm,left=2.38cm,right=2.38cm,headheight=15pt,headsep=14pt,footskip=27pt]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,microtype,xcolor}
+\definecolor{ink}{HTML}{13354B}
+\definecolor{teal}{HTML}{007269}
+\definecolor{rust}{HTML}{AD401D}
+\definecolor{mist}{HTML}{EAF5F3}
+\usepackage[colorlinks=true,allcolors=teal]{hyperref}
+\hypersetup{pdftitle={How late can an aging spring turn back?},pdfauthor={Research note for O. A. Roth, prepared with ChatGPT}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\eqd}{\stackrel{\rm d}{=}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\gauss}{\mathcal N}
+\newcommand{\C}{\mathcal C}
+\newcommand{\sect}[1]{\par\medskip{\color{teal}\sffamily\bfseries\large #1}\par\nobreak}
+\newcommand{\topline}[2]{\pdfbookmark[1]{#2}{#1}{\color{teal}\small\sffamily\bfseries #1}\par\vspace{3pt}{\color{ink}\sffamily\bfseries\LARGE #2\par}\medskip}
+\newcommand{\note}[1]{\par\smallskip\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-2\fboxsep}{\color{ink}#1}}\endgroup\par\smallskip}
+\newcommand{\captext}[1]{{\small\color{ink}#1\par}}
+\newcommand{\key}[1]{{\color{teal}\bfseries #1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\makeatletter
+\def\ps@spring{\def\@oddhead{\sffamily\footnotesize\color{teal}\bfseries THE AGING SPRING\hfill NEAR THE THRESHOLD\quad / \quad RESEARCH DRAFT}%
+\def\@oddfoot{\sffamily\footnotesize\color{ink}Near-critical kicks\quad / \quad AI-assisted draft\hfill 26 December 2026\qquad\textbf{\thepage}}\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{spring}
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\de}{\delta}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\RR}{\mathbb R}
+\pdfbookmark[1]{The result}{start}
+{\sffamily\bfseries\fontsize{25}{29}\selectfont How late can an aging spring turn back?\par}
+\vspace{4pt}
+{\sffamily\large\color{teal}Random friction near the oscillation threshold\par}
+\medskip
+
+Kick a spring from equilibrium with positive velocity. For a spring whose stiffness fades as $e^{-\eps t^p}$, let $T$ be the earliest kick time from which the velocity will stay positive forever, varying the kick on a single path of random friction. The question here is how $T$ grows as $p$ decreases to the Hurst index $H$ of the integrated friction.
+
+\sect{Two competing time scales}
+Put $\de=p-H>0$ and keep $\eps,\sigma>0$ fixed. Balancing the typical noise $\sigma t^H$ against the drop $\eps t^p$ in log stiffness gives the scale $(\sigma/\eps)^{1/\de}$. This balance misses rare rises in the integrated friction. For every fixed $H\in(0,1)$ we obtain, almost surely as $\de\downarrow0$,
+\[
+ \boxed{\displaystyle
+ \de\log(1\vee T)=\log(\sigma/\eps)
+           +\tfrac12\log\!\big(2\log(1/\de)\big)+o(1).}
+\]
+Here $1\vee T=\max(1,T)$ keeps the logarithm defined even at zero. For small $\de$, the spring has many opportunities to encounter an exceptional rise in the integrated friction. Even for $\sigma=\eps$, when the earlier scale equals one, the median cutoff grows faster than $\exp(C/\de)$ for every fixed $C$. The error above is on the scale of the displayed logarithm. Exponentiating it does not give a relative error bound for $T$.
+
+\begin{center}
+\includegraphics[width=.94\linewidth]{median.png}
+\end{center}
+\captext{\textbf{An example at finite parameters.} For Brownian friction, $p=0.51$ and $\sigma=\eps=1$, pages 6--8 bound the median of the actual spring between $10^{30}$ and $10^{48}$. The curve estimates a related Brownian boundary probability. The two triangles show conservative probability inequalities for the spring. All times use the dimensionless units of the model.}
+
+\note{\small\textbf{Scope.} This working paper extends the \href{https://github.com/oyvindar/noisy-aging-spring}{noisy aging spring} model inspired by Steven Strogatz's challenge. The pathwise growth law and the finite Brownian bounds have separate proofs. The note was prepared with AI assistance and has not been independently reviewed.}
+\newpage
+\topline{01 / MODEL}{What is being timed?}
+Let $B_H$ be standard fractional Brownian motion with $0<H<1$ and covariance
+$\EE B_H(t)B_H(v)=(t^{2H}+v^{2H}-|t-v|^{2H})/2$ for $t,v\ge0$. Following [1], define
+\[
+ k(t)=e^{-\eps t^p},\qquad M(t)=e^{\sigma B_H(t)},\qquad
+ x'=y/M,\quad y'=-Mk x .
+\]
+The model allows the friction to add or remove energy. This continuous-coefficient system fixes the interpretation without differentiating the path. The trajectory kicked at $a$ has $x(a)=0$, $y(a)>0$. A turn occurs if $y$ reaches zero at a finite later time. A positive velocity can come arbitrarily close to zero without a turn.
+
+For a fixed path, $T=T_\de$ concerns a family of kicks. It differs from the last crossing time of a specified trajectory. In [1] the oscillation boundary is $p=H$. This note considers only $p=H+\de>H$ and sends $\de$ to zero from above.
+
+\sect{An exact test on the whole future}
+On $L^2([a,\infty),dt)$ consider the integral operator with kernel
+\[
+ C_a(t,v)=\mathbf1_{\{a\le v\le t\}}
+ \exp\!\left(\frac{\sigma[B_H(t)-B_H(v)]-\eps t^p}{2}\right).
+\]
+It is Hilbert--Schmidt for $p>H$. Indeed $\sup_{v\le t}|B_H(v)|=O(t^H\log t)$ almost surely as $t\to\infty$, by Gaussian tails on dyadic intervals and self-similarity. The exact criterion is
+\[
+ \boxed{T\le a\quad\Longleftrightarrow\quad
+      \text{the kick at }a\text{ never turns}\quad\Longleftrightarrow\quad
+      \norm{C_a}_{\rm op}^2\le1 .}
+\]
+Here is a short proof. Write $m=Mk$. The norm condition is the inequality
+$\int m X^2\le\int M(X')^2$ for all locally absolutely continuous $X$ with $X(a)=0$ and finite right side. Substitute $f=\sqrt{M}X'$. For a kick that never turns, $q=y/x$ is positive after $a$ and $q'=-m-q^2/M$. Completing the square gives
+\[
+ \int_a^b \left(MX'^2-mX^2\right)\dd t
+   =\int_a^b M(X'-qX/M)^2\dd t+[qX^2]_a^b\ge0.
+\]
+The lower term vanishes since $q\sim M(a)/(t-a)$ and $X^2=o(t-a)$ by Cauchy--Schwarz. Conversely, at a first turn $b$, take $X=x$ until $b$ and hold it constant thereafter. The energies agree up to $b$ since $(xy)'=Mx'^2-mx^2$. The potential energy on the tail makes the inequality fail.
+
+Restricting both variables to a later tail can only decrease the norm. The kernel varies continuously with $a$ in Hilbert--Schmidt norm after extension by zero, and the norm vanishes as $a\to\infty$. Thus the admissible times form a closed ray. For $a\ge1$, increasing $\de$ also decreases the nonnegative kernel. Consequently $1\vee T_\de$ is nonincreasing in $\de$ on a common path.
+
+\sect{What renormalization changes}
+Dilate time by $t=\lambda r$ with $\lambda>1$. In the rescaled coordinate the stiffness becomes $\lambda^2\exp(-\eps\lambda^p r^p)$ and the log weight has law $\sigma\lambda^H B_H(r)$. The ratio of the two growing coefficients therefore transforms as
+\[
+ c=\eps/\sigma\ \longmapsto\ c\,\lambda^{p-H},\qquad
+ \frac{d\log(c\lambda^{p-H})}{d\log\lambda}=p-H .
+\]
+At $p=H$ this ratio is unchanged by dilation. Just above $H$ it grows slowly. Balancing it against a typical fluctuation of size one gives the earlier scale. Page 3 controls the actual operator, including the integration factors, and pages 4--5 show why the appropriate comparison is with a maximum over many scales.
+
+\newpage
+\topline{02 / LOGARITHMIC TIME}{Why a large rise matters}
+Write $c=\eps/\sigma$. The kernel is large when the rise $B_H(t)-B_H(v)$ beats $ct^p$ for some $v\le t$. Define the largest such rise normalized by its typical magnitude,
+\[
+ J_H(t)=B_H(t)-\min_{0\le v\le t} B_H(v),\qquad
+ Y(s)=e^{-Hs}J_H(e^s),\quad s\in\RR.
+\]
+Self-similarity makes $Y$ stationary. The boundary in logarithmic time is now $ce^{\de s}$, which moves extremely slowly when $\de$ is small.
+
+\sect{Transferring a boundary crossing to the spring}
+Set $L=\log(1/\de)$ and $\eta=L^{-2}$. Let $s_0$ vary in the window
+\[
+ \frac12 c^2 e^{2\de s_0}=L+O(\log L),\qquad a=e^{s_0}.
+\]
+Thus $s_0\sim\tfrac12 e^L\log L$. For each fixed constant in the $O(\log L)$ bound, the following implications hold almost surely for all sufficiently large $L$, uniformly in that window.
+\begin{enumerate}
+\item If $Y(s)\le(1-\eta)ce^{\de s}$ for all $s\ge s_0$, then $T_\de\le a$.
+\item If $Y(s)>(1+\eta)ce^{\de s}$ for some $s\ge s_0+L^2$, then $T_\de>a$.
+\end{enumerate}
+For the first implication the squared norm is at most the squared Hilbert--Schmidt norm, bounded by $\int_a^\infty t\exp(-\eps\eta t^p)\dd t=o(1)$. One can replace $p$ by $H$ in this upper estimate.
+
+For the second, write $t=e^s$ and choose a minimizing time $v$ for $B_H$ on $[0,t]$. If $v<a$, replace it by $a$. This costs at most $O(a^H\log a)=o(\eta t^p)$ since $t/a\ge e^{L^2}$. This step matters because a kick has no access to the earlier minimum.
+
+Almost surely, oscillations of $B_H$ on all windows $[j,j+3]$, $j=0,1,\ldots$, are $O(\sqrt{\log(2+j)})$ by stationary increments, Gaussian supremum tails and Borel--Cantelli. Thus the adjusted $v$ lies at least two units before $t$. On the rectangle $[t-1,t]\times[v,v+1]$, replacing either endpoint loses $O(\sqrt{\log(2+t)})=o(\eta t^p)$ and the stiffness penalty cannot increase. Testing the kernel on the input interval's indicator gives a squared norm larger than one.
+
+\sect{How large must the safety margin be?}
+The factors $1\pm L^{-2}$ absorb the cost of replacing the minimum and of requiring a whole rectangle where the kernel is large. The extra delay $L^2$ changes the boundary by a factor $\exp(\de L^2)=1+o(1/L)$, enough precision for the growth estimate below. Neither implication requires a path with a differentiable velocity.
+\newpage
+\topline{03 / PROBABILITY ESTIMATES}{How many chances does the noise get?}
+Let $\Psi$ denote the standard normal upper tail. Only two bounds are needed for the growth law. The first prevents the rise from being too large on a unit interval in log time. The second ensures a large rise somewhere among many separated sample times.
+
+\sect{A bound for one interval}
+For $0\le s,v\le 1$, put $X(s,v)=e^{-Hs}(B_H(e^s)-B_H(ve^s))$. Then $Y(s)=\max_v X(s,v)$, and $\operatorname{Var}X(s,v)=(1-v)^{2H}\le1$. Stationary increments and the triangle inequality in $L^2$ give
+\[
+ \EE |X(s,v)-X(s',v')|^2\le C_H (|s-s'|^{2H}+|v-v'|^{2H}).
+\]
+Indeed both time arguments are Lipschitz on the unit square, and the normalizing factor is smooth and bounded there. For all sufficiently large $u$,
+\[
+ \boxed{\displaystyle\Prob\{\sup_{0\le s\le 1}Y(s)>u\}
+       \le C_H u^{6/H}\exp(-u^2/2).}
+\]
+To see this, take a square grid with mesh $1/\lceil u^{3/H}\rceil$. A union bound over its $O(u^{6/H})$ vertices at level $u-1/u$ gives the desired order. Bisect the mesh successively, connecting each new vertex at depth $j\ge1$ to a nearest vertex on the preceding grid.
+
+Allow each parent--child increment an absolute value of $b_H 2^{-jH/2}/u$, where $b_H$ makes the allowances sum to $1/u$. The variance of such an increment is at most $C_H u^{-6}2^{-2jH}$. Summing Gaussian tails bounds the chance of any excessive increment by
+\[
+ C_H u^{6/H}\sum_{j\ge1}4^j\exp(-c_H u^4 2^{jH}),
+\]
+which is negligible compared with the stated bound. Continuity passes the grid estimate to the square. Constants may change at each appearance.
+
+\sect{A bound for well-separated samples}
+For the lower estimate use just $Z(s)=X(s,0)\le Y(s)$. This is a stationary standard Gaussian process. Write $\alpha=\min(H,1-H)>0$. The covariance formula gives
+\[
+ \EE Z(0)Z(h)=\tfrac12\big[e^{-Hh}+e^{Hh}\{1-(1-e^{-h})^{2H}\}\big]
+       = O(e^{-\alpha h})\quad(h\to\infty).
+\]
+At $N$ times spaced at least $d$ apart, let $C$ count the values of $Z$ exceeding $z$. For all sufficiently large $d$,
+\[
+ \Prob(C=0)\le\frac{\operatorname{Var}C}{(\EE C)^2}
+ \le\frac1{N\Psi(z)}+\frac{C_H e^{-\alpha d}}{\Psi(z)^2}.
+\]
+Indeed, the covariance of two exceedance indicators is $O(|\rho|)$ for a Gaussian pair of correlation $|\rho|\le1/2$, uniformly in $z$. Differentiating their joint upper tail in $\rho$ gives the bivariate density at $(z,z)$, which is bounded there. This identity follows by integrating $\partial_\rho f_\rho=\partial_1\partial_2 f_\rho$ over the upper quadrant.
+\newpage
+\topline{04 / PATHWISE GROWTH}{Locating the cutoff on a single noise path}
+Fix $H\in(0,1)$ and $\eps,\sigma>0$. Couple all powers $p=H+\de$ by using one $B_H$. Recall $L=\log(1/\de)$ and $c=\eps/\sigma$. We prove the sharper form of the result on page 1,
+\[
+ \boxed{\displaystyle W_\de:=\frac{c^2}{2}(1\vee T_\de)^{2\de}
+            = L+O(\log L)\quad\text{almost surely}.}
+\]
+Put $A=8+3/H$, $L_n=\sqrt n$ and $\de_n=e^{-L_n}$. Initially take $L=L_n$ and $\de=\de_n$, ignoring finitely many small $n$. Define
+\[
+ u_\pm=\sqrt{2(L\pm A\log L)},\qquad
+ s_\pm=\de^{-1}\log(u_\pm/c),\qquad a_\pm=e^{s_\pm}.
+\]
+We show that $a_-<T_\de\le a_+$ eventually along this sequence.
+
+\sect{After the upper time}
+An exceedance of the reduced boundary from page 3 after $s_+$ requires a rise above $w e^{k\de}$ on some unit interval $[s_++k,s_++k+1]$, where $w=(1-L^{-2})u_+$. By stationarity and page 4, with $m=6/H$, the probability is bounded by
+\[
+ C_H\left(w^m e^{-w^2/2}+\de^{-1}\int_w^\infty z^{m-1}e^{-z^2/2}\dd z\right)
+  =O(L^{3/H-1-A}).
+\]
+Here $z^m e^{-z^2/2}$ is decreasing beyond $w$ for large $L$, and the integral is asymptotic to $w^{m-2}e^{-w^2/2}$. This is summable in $n$. By Borel--Cantelli the first implication on page 3 gives $T_{\de_n}\le a_+$ eventually.
+
+\sect{A kick at the lower time still turns}
+Sample $Z$ every $L^2$ units starting at $s_-+L^2$ over a length $e^L/L$. There are order $e^L/L^3$ samples. The largest raised boundary $z$ on that interval satisfies $z^2/2\le L-A\log L+O(1)$ since its growth factor relative to $u_-$ is at most $(1+L^{-2})\exp(\de L^2+1/L)$. The Gaussian tail lower estimate gives $\Psi(z)\ge c_H e^{-L}L^{A-1/2}$ for large $L$.
+
+The count bound on page 4 makes the probability of no sample above $z$ at most
+$O(L^{7/2-A}+e^{2L-\alpha L^2})$. This too is summable. The second implication on page 3 and Borel--Cantelli therefore give $T_{\de_n}>a_-$ eventually.
+
+\sect{Filling in all intermediate powers}
+Between consecutive $\de_n$, bracket $\log(1\vee T_\de)$ by monotonicity from page 2. The relative change in $\de$ is $O(1/L)$ and $\de_n\log(1\vee T_{\de_n})=O(\log L)$. Thus the extra error in $\log W_\de$ is $O(\log L/L)$, which gives the claimed result and the formula on page 1. This argument determines growth on a logarithmic scale. It does not specify a limiting distribution for the fluctuations.
+\newpage
+\topline{05 / BROWNIAN BOUNDS}{Finite bounds for Brownian friction}
+This section takes $H=1/2$ and $0<\de<1/2$. We now work directly at fixed parameters, without using the growth law. For a deterministic $a\ge e^2$, let
+\[
+ F(a)=\Prob(T_\de\le a),\quad
+ S_a(d)=\Prob\{J_{1/2}(r)\le d(a+r)^p\ \text{for all }r\ge0\}.
+\]
+For a single deterministic kick we can take fresh Brownian increments starting at $a$. Then $r$ denotes time since the kick. Define
+\[
+ \eta_a=\frac{16\sqrt{\log a}+3\log(a)/\sigma}{ca^p},\qquad
+ E_a=4\big(a^{-4}+\tfrac13 a^{-3}\big).
+\]
+Whenever $\eta_a<1$, a two-sided comparison for the original spring is
+\[
+ \boxed{\quad S_a(c(1-\eta_a))\ \le F(a)\ \le S_a(c(1+\eta_a))+E_a .\quad}
+\]
+
+\sect{Control the size and duration of a rise}
+Both $\sqrt{\log t}/t^p$ and $\log t/t^p$ decrease for $t\ge a$. On the smaller-boundary event, the squared kernel is at most $(a+r)^{-3}$, giving the squared Hilbert--Schmidt bound $\int_0^\infty r(a+r)^{-3}\dd r=1/(2a)<1$.
+
+For each integer $j\ge0$, the probability that Brownian oscillation on $[j,j+2]$ exceeds $8\sqrt{\log(a+j)}$ is at most $4(a+j)^{-4}$ by the reflection principle applied to the displacement from $j$. Summing gives $E_a$. Off this exceptional event, every increment across a time distance at most one ending by $r$ costs at most $8\sqrt{\log(a+r)}$ in absolute value.
+
+If the larger boundary is exceeded at $r$ from a minimum at $v$, the excess above $c(a+r)^p$ exceeds $16\sqrt{\log(a+r)}+3\log(a+r)/\sigma$. Necessarily $r-v>2$, by splitting a shorter interval in half. On $[r-1,r]\times[v,v+1]$ the two endpoint losses are absorbed and the squared kernel exceeds $(a+r)^3$. The unit input indicator forces a turn. This proves both inequalities.
+
+\sect{A stationary diffusion and a moving boundary}
+By L\'evy's identity [2], $J_{1/2}\eqd |B|$ as processes. Put $r=ae^s$ and $U_s=B(ae^s)/\sqrt{ae^s}$. This is stationary Ornstein--Uhlenbeck (OU) with covariance $e^{-|s-s'|/2}$. Then $S_a(d)$ is the probability that $|U_s|$ stays below the wall
+\[
+ b(s)=u e^{\de s}(1+e^{-s})^p,\qquad u=da^\de,\qquad -\infty<s<\infty .
+\]
+Write $P_\de(u)=\Prob\{|U_s|\le u e^{\de s},\ s\ge0\}$. For $s\le0$ a violation of $b$ implies $\sup_{r\le a}|B(r)|>u\sqrt a$. For $s\ge r_0=\log(1/(2\de))$ use $(1+e^{-s})^p\le(1+2\de)^p$. Stationarity and reflection give
+\[
+ P_\de(u)-4\Psi(u)\ \le S_a(d)\ \le
+ P_\de\big(u e^{\de r_0}(1+2\de)^p\big).
+\]
+
+\newpage
+\topline{06 / EXIT PROBABILITIES}{An explicit bound for the moving wall}
+Let $\lambda(z)$ be the principal Dirichlet eigenvalue of $-\mathcal L$ on $(-z,z)$, with $\mathcal L f=(f''-xf')/2$. The stationary measure $\pi$ is standard normal. Write $D(t)=1-2\Psi(t)$ and
+\[
+ M_j(z)=\sqrt{2\pi}\int_0^z e^{t^2/2}D(t)^j\dd t,\qquad j=1,2 .
+\]
+Then $1/M_1\le\lambda\le1/M_2$. Indeed, the mean exit function solves $-\mathcal L m=1$ with zero boundary data, giving $m(x)=M_1(z)-M_1(|x|)$ inside and zero outside. Its maximum is $M_1(z)$ and its stationary integral is $M_2(z)$ by Fubini. Testing against a positive first eigenfunction gives the lower bound. The Rayleigh quotient of $m$ gives the upper bound since $\int m^2\dd\pi\ge(\int m\dd\pi)^2$.
+
+\sect{Fixed walls on consecutive intervals}
+The killed semigroup has $L^2(\pi)$ norm $e^{-\lambda(z)h}$ at duration $h$. Stationary survival at a constant wall is between $(1-2\lambda)e^{-\lambda h}$ and $e^{-\lambda h}$. For the lower bound keep the first eigenfunction in the spectral sum. Its squared mean is at least $1-2\lambda$ by the Gaussian Poincar\'e inequality applied to its zero extension with unit norm.
+
+For the upper bound on $P_\de(u)$ replace the wall on each interval by its right endpoint. The product of the semigroup norms bounds joint survival. Refining the partition on a finite horizon, then extending it to infinity, gives
+\[
+ P_\de(u)\le e^{-I_1},\qquad I_j=\frac1\de\int_u^\infty\frac{\dd z}{z M_j(z)} .
+\]
+For a lower bound take left endpoints on blocks of length $h$. Joint survival is at least the product of stationary block survivals. To see this, condition on the common endpoint at each split. Past and future are conditionally independent, with both survival probabilities decreasing in the absolute endpoint. This follows from reversibility and monotonicity of the absolute OU transition in the starting magnitude, first on a finite grid and then by continuity. Two decreasing functions of the same scalar have nonnegative covariance.
+
+Let $\ell\ge1/M_2(u)$ with $2\ell<1$. The sum of the left-endpoint eigenvalues is at most $\ell+I_2/h$ by monotonicity. Using $\log(1-2\lambda)\ge-2\lambda/(1-2\ell)$ and optimizing $h$ yields
+\[
+ \boxed{\displaystyle P_\de(u)\ge
+ \exp\left[-\left(\sqrt{I_2}+\sqrt{\frac{2\ell}{1-2\ell}}\right)^2\right].}
+\]
+
+\sect{Simple estimates for the example}
+For every $z>0$, $M_1(z)\le2/(z\phi(z))$ by $t^2\le zt$ on $[0,z]$. For $z\ge2.25$, $M_2(z)\ge 1/(2z\phi(z))$. Indeed, restrict the integral to $[1.5,z]$, use $D(1.5)>0.82$ and $t^2\ge z^2-2z(z-t)$. The resulting factor $0.82^2(1-e^{-z(z-1.5)})$ exceeds $1/2$. Hence $I_1\ge\Psi(u)/(2\de)$ for all $u$. For $u\ge2.25$ use $I_2\le2\Psi(u)/\de$ and $\ell=2u\phi(u)$.
+
+\newpage
+\topline{07 / FINITE CHECK}{A median bound and a numerical estimate}
+Take $p=0.51$, $H=0.5$, $\sigma=1$. The same arithmetic proves both rows below. The two columns give probabilities on opposite sides of one half.
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+$\eps$ & Typical balance & Earlier kick & Later kick\\
+\midrule
+$1$ & $1$ & $F(10^{30})<0.412$ & $F(10^{48})>0.55$\\
+$0.1$ & $10^{100}$ & $F(10^{130})<0.412$ & $F(10^{148})>0.55$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $F(a)$ is the probability of no turn after a kick at $a$. The typical balance gives $(\sigma/\eps)^{1/\de}$. Reading that scale as a median would miss the growing random multiplier. The inequalities bracket every median. They do not bound the range of every realization.
+
+\sect{Checking the numbers without simulating the future}
+At all four times $\eta_a<10^{-9}$ and $E_a<10^{-80}$. At either earlier kick the upper argument on page 6 is less than $2.1$. Thus
+\[
+ F(a)\le\exp(-\Psi(2.1)/0.02)+E_a<0.412 .
+\]
+At either later kick the lower argument is above $3$. Using $\Psi(3)<0.00136$ and $\phi(3)<0.00444$, the lower bound on pages 6--7 gives
+\[
+ F(a)\ge\exp\left[-\left(\sqrt{200\Psi(3)}
+             +\sqrt{\frac{12\phi(3)}{1-12\phi(3)}}\right)^2\right]-4\Psi(3)>0.55 .
+\]
+The script \texttt{verify.py} checks the numerical margins by rational inequalities, including Taylor bounds for the normal integrals. It does not verify the mathematical proof.
+
+\sect{An independent numerical check of the Brownian proxy}
+Compute $S_a(c)$ by the OU backward equation. With $x=|U_s|/b(s)$ on $[0,1]$, the generator at time $s$ is
+\[
+ \mathcal L_s f=\frac{1}{2b(s)^2}f''-\frac{p}{1+e^{-s}}xf'.
+\]
+Reflect at zero and absorb at one. Solve backward from survival one at a late horizon, then average the result over the initial stationary normal. Use a centered finite difference in space and Crank--Nicolson time steps after two implicit half steps. The window is $[-2\log(B/u),\de^{-1}\log(B/u)]$ with $B$ as below.
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+Cells & Max step & $B$ & $S_{10^{30}}(1)$ & $S_{10^{48}}(1)$ & $\log_{10}$ proxy median\\
+\midrule
+128 & 0.100 & 9 & 0.114573 & 0.910237 & 37.95111\\
+256 & 0.050 & 9 & 0.114556 & 0.910164 & 37.95242\\
+512 & 0.025 & 9 & 0.114552 & 0.910146 & 37.95275\\
+512 & 0.025 & 10 & 0.114552 & 0.910146 & 37.95275\\
+\bottomrule
+\end{tabular}
+\end{center}
+\captext{This gives a proxy median near $10^{38}$ at $\eps=1$. The PDE has truncation and discretization errors. For $p=1$, the same code was checked against the exact Brownian bridge law [3] at three levels. The largest absolute CDF error on the finest grid was below $4\times10^{-6}$.}
+
+\newpage
+\topline{08 / REPRODUCTION}{Reading the figures and checking the argument}
+\sect{What the animations show}
+The first animation compares two barriers from page 6 for $a=10^{30}$ and $10^{48}$. It uses $p=0.51$, $H=1/2$ and $\eps=\sigma=1$. The horizontal axis is $\log_{10}(r/a)$, so a step of one multiplies the elapsed time $r$ by ten. The normalized Brownian rise has the same law as $|U_s|$ at $s=\log(r/a)$. We sample a stationary OU process on this grid by the exact Gaussian recursion
+\[
+ U_{j+1}=e^{-\Delta s/2}U_j+\sqrt{1-e^{-\Delta s}}\,\xi_j,
+ \qquad \Delta s=0.005\log 10 ,
+\]
+with independent standard normals $U_0,\xi_0,\ldots$.
+
+Seed 193 was chosen to illustrate a crossing of the lower boundary. The same standardized trace is used for both comparisons. It is a coupling of the two boundary problems in law. It does not reconstruct two kicks on a common physical noise path. Crossings between grid points and beyond the displayed window can be missed.
+
+The second animation follows the numerical curve on page 1. The moving percentage is the comparison probability $S_a(1)$ from the truncated moving-wall calculation. The two triangles are inequalities for the actual spring probability $F(a)$. The shading indicates the resulting interval for the median. It is not a confidence interval for the numerical method.
+
+\sect{What can be checked}
+The accompanying project includes the source, figure, both animations and Python scripts. Run \texttt{verify.py} for the arithmetic of the finite bounds. The refinement study and moving-wall curve are reproduced by \texttt{ou\_check.py} and \texttt{plot.py}. The rendering script \texttt{animate.py} uses the saved table and FFmpeg. See the accompanying README for the precise commands.
+
+\sect{Background}
+{\small
+\newcommand{\entry}[2]{\par\noindent\hangindent=2em\hangafter=1\makebox[2em][l]{\textbf{[#1]}}#2\par}
+\entry{1}{\O.~A.~Roth. \href{https://github.com/oyvindar/noisy-aging-spring/tree/68f02d35d6c4bbe8443abf02728d2a87789ab12b}{\emph{A noisy aging spring}}. Model and oscillation threshold. The project responds to \href{https://x.com/stevenstrogatz/status/2136298446579757533}{Steven Strogatz's challenge} on the aging spring of E.~V.~Krisner and W.~C.~Troy, \href{https://doi.org/10.3934/dcds.2025102}{\emph{New insights into the behavior of the classic aging spring problem}}.}
+\entry{2}{J.~Pitman and M.~Yor. \href{https://www.stat.berkeley.edu/~aldous/205B/pitman_yor_guide_bm.pdf}{\emph{A guide to Brownian motion and related stochastic processes}}, Eq.~(78). L\'evy's identity for the Brownian rise above its running minimum.}
+\entry{3}{P.~Salminen and M.~Yor. \href{https://arxiv.org/abs/1012.2038}{\emph{On hitting times of affine boundaries by reflecting Brownian motion and Bessel processes}}, Corollary 5. At $p=1$, the proxy CDF at $u$ equals the CDF of the supremum of the absolute standard Brownian bridge at $u$.}
+}
+\note{\small\textbf{Status and credit.} This research draft extends the model in [1]. ChatGPT developed the proof arguments, text and numerical checks in collaboration with \O yvind Andr\'e Roth. The calculations use dimensionless time. The draft has not been peer reviewed and makes no priority claim.}
+\end{document}

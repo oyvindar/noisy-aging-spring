@@ -99,6 +99,20 @@ $g(t_0)\to g_0<\infty$. Then the limiting law of $\kappa(t_0)(T-t_0)$ depends on
 It is standard Gumbel when $g_0=1/2$. Holding $\sigma>0$ fixed sends $g(t_0)$ to infinity,
 outside Theorem 3.
 
+## How late can a kick still turn back?
+
+[Research draft](research/critical-limit/near-critical-kicks.pdf) · [Two animations and reproducible checks](research/critical-limit/README.md)
+
+Now hold the noise and aging strengths fixed and let $p$ approach $H$ from above.
+The spring still has a finite cutoff for kicks, yet the wait can be very long.
+
+![The numerical no-turn estimate rises as the kick gets later. Two orange markers bound the spring probability and put the median between 10 to the 30th and 10 to the 48th power.](research/critical-limit/animations/kick-probability.gif)
+
+For Brownian friction with $p=0.51$ and $\varepsilon=\sigma=1$, the draft bounds the median
+cutoff between $10^{30}$ and $10^{48}$ in model units. The teal curve estimates a related Brownian
+boundary probability. The orange markers give inequalities for the spring itself.
+[Watch in HD](research/critical-limit/animations/kick-probability.mp4) · [See how one noise trace crosses a boundary](research/critical-limit/animations/brownian-rise.gif)
+
 ## Model and reproducibility
 
 We interpret $x''+\sigma\xi(t)x'+k(t)x=0$ through the pathwise system
