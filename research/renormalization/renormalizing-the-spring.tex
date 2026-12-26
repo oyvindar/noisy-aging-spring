@@ -1,0 +1,451 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,top=2.2cm,bottom=2.25cm,left=2.38cm,right=2.38cm,headheight=15pt,headsep=14pt,footskip=27pt]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,microtype,xcolor}
+\definecolor{ink}{HTML}{13354B}
+\definecolor{teal}{HTML}{007269}
+\definecolor{rust}{HTML}{AD401D}
+\definecolor{mist}{HTML}{EAF5F3}
+\usepackage[colorlinks=true,allcolors=teal]{hyperref}
+\hypersetup{pdftitle={Renormalizing the aging spring},pdfauthor={Research note for O. A. Roth, prepared with ChatGPT}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\eqd}{\stackrel{\rm d}{=}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\gauss}{\mathcal N}
+\newcommand{\C}{\mathcal C}
+\newcommand{\sect}[1]{\par\medskip{\color{teal}\sffamily\bfseries\large #1}\par\nobreak}
+\newcommand{\topline}[2]{\pdfbookmark[1]{#2}{#1}{\color{teal}\small\sffamily\bfseries #1}\par\vspace{3pt}{\color{ink}\sffamily\bfseries\LARGE #2\par}\medskip}
+\newcommand{\note}[1]{\par\smallskip\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-2\fboxsep}{\color{ink}#1}}\endgroup\par\smallskip}
+\newcommand{\captext}[1]{{\small\color{ink}#1\par}}
+\newcommand{\key}[1]{{\color{teal}\bfseries #1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\makeatletter
+\def\ps@spring{\def\@oddhead{\sffamily\footnotesize\color{teal}\bfseries THE AGING SPRING\hfill RENORMALIZATION AND DRIFT\quad / \quad RESEARCH DRAFT}%
+\def\@oddfoot{\sffamily\footnotesize\color{ink}Renormalizing the aging spring\quad / \quad AI-assisted draft\hfill 26 December 2026\qquad\textbf{\thepage}}\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{spring}
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\de}{\delta}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\Ls}{L_*}
+\newcommand{\splus}{s_+}
+\newcommand{\OU}{\mathcal L}
+\newcommand{\B}{\mathcal B}
+\pdfbookmark[1]{From oscillations to drift}{overview}
+{\sffamily\bfseries\fontsize{26}{30}\selectfont Renormalizing the aging spring\par}
+\vspace{4pt}
+{\sffamily\large\color{teal}How does the last oscillation turn into free drift?\par}
+\medskip
+A mass on a weakening spring obeys $x''+e^{-\eps t^p}x=0$. At first it oscillates more and more slowly. Eventually the remaining impulse becomes negligible and the velocity settles to a constant. Can a perturbation calculation follow the spring through that change?
+
+\begin{center}
+\includegraphics[width=.93\linewidth]{drift.png}
+\end{center}
+\captext{All three curves start with the same position and velocity at $s=-4$. At $s=5$ the direct solution is $-1.086$, the matched approximation is $-1.094$ and leading WKB gives $+5.324$. The reference data give a maximum at $s=0$. Here $\Ls$ is the log loss of stiffness by the time one radian of phase remains.}
+
+\sect{Which clock sets the transition?}
+The time for a radian is $1/\omega$, where $\omega=e^{-\eps t^p/2}$. The stiffness changes on the scale $1/\kappa$, where $\kappa=(\eps t^p)'$. As these times become comparable, a running amplitude and a Bessel approximation replace the usual WKB formula. Matching a second expansion controls the eventual velocity (pp.~2--5).
+
+With random friction of strength $\sigma$, the time for an order-one change in accumulated friction is $\sigma^{-1/H}$. A spring already in motion can feel the noise long before a fresh kick does. Pages 6--10 derive both effects. Pages 11--13 ask when large fluctuations take over.
+
+\note{\small \textbf{Two experiments.} Follow one trajectory, or kick the mass from equilibrium with positive velocity at different ages on the same friction path. Let $T$ be the earliest age from which a kick never reverses. The two experiments measure different things.}
+
+{\footnotesize Øyvind André Roth \quad / \quad AI-assisted research draft for independent review. Inspired by \href{https://x.com/stevenstrogatz/status/2136298446579757533}{Steven Strogatz's question} and his \href{https://x.com/stevenstrogatz/status/2136321713956667539}{follow-up on WKB}. References and scope are on page 13.\par}
+
+\newpage
+\topline{01 / DETERMINISTIC MOTION}{A growing term in the Bessel amplitudes}
+Start with $x''+\omega(t)^2x=0$, $\omega(t)=e^{-\ell(t)/2}$, $\ell(t)=\eps t^p$. Fix $p>0$ and let $\eps\downarrow0$. Define the remaining phase and a reference time by
+\[
+ z(t)=\int_t^\infty\omega(v)\dd v,\qquad z(t_*)=1,\qquad
+ \Ls=\ell(t_*),\quad\omega_*=\omega(t_*),\quad s=\omega_*(t-t_*).
+\]
+Here $z(0)=2^{1/p}\Gamma(1+1/p)\eps^{-1/p}$, so the reference time exists for small $\eps$. In fact $z(t)/z(0)=\Gamma(1/p,\ell(t)/2)/\Gamma(1/p)$ and $\Ls\to\infty$.
+
+\sect{The comparison equation}
+Set $q=1-1/p$ and $\kappa=\ell'$. Substitution of $\ell(v)=\ell(t)+2u$ gives
+\[
+ m(\ell)=\frac{z\kappa}{2\omega}=\int_0^\infty e^{-u}(1+2u/\ell)^{-q}\dd u
+ =1-\frac{2q}{\ell}+O_p(\ell^{-2}).
+\]
+The estimate follows by Taylor expansion with an exponentially integrable remainder. Likewise $m_\ell=O_p(\ell^{-2})$. Subscripts on $O$ indicate dependence of a bound, with $p$ fixed. WKB needs $|\omega'|/\omega^2=m/z$ small. This fails near $z=1$.
+
+Write $r=\log z$, $X(r)=x(t)$ and use dots for $r$ derivatives. Since $\dot\ell=-2m$,
+\[
+ \ddot X+b(r)\dot X+e^{2r}X=0,\qquad b=m(\ell)-1 .
+\]
+For $\ell\ge\Ls/2$, $b=O_p(\Ls^{-1})$ and $\dot b=O_p(\Ls^{-2})$. At $b=0$ the general solution is $F(r)C_0$, where $F=(J_0(e^r),Y_0(e^r))$ and $C_0$ is a column of constants.
+
+\sect{Renormalize the constants}
+Put $h(r)=-\tfrac12\int_{r_0}^r b(v)\dd v$. Then
+\[
+ (\partial_r^2+e^{2r})(hFC_0)=-b\dot F C_0-\tfrac12\dot b FC_0.
+\]
+Thus $hFC_0$ is a first-order particular correction, up to homogeneous terms fixed by matching the data. Even a small $b$ accumulates over a range of $r$ of order $\Ls$. Split the integral at an arbitrary $\mu$ and absorb its first piece into $C(\mu)$. The local approximation becomes $F(r)[1-\tfrac12\int_\mu^r b(v)\dd v]C(\mu)$. Requiring independence of the matching point for both coefficients gives the Chen--Goldenfeld--Oono (CGO) equation [2] at $\mu=r$,
+\[
+ \boxed{\dot C=-\tfrac12 b C,\qquad X_{\rm RG}=R F C_*,\qquad
+ R=\exp\left(-\tfrac12\int_0^r b(v)\dd v\right)=\sqrt{z\omega_*/\omega}.}
+\]
+The last equality uses $\partial_r\log\omega=m$. Direct substitution gives the exact residual $(-\dot b/2-b^2/4)X_{\rm RG}$. For $p=1$, $b=0$ everywhere.
+
+\sect{Why a local correction is insufficient}
+For a concrete scale change, start at $\ell=\Ls$ and go back to $\ell=\Ls/2$. Since $\dd r=-\dd\ell/(2m)$, the local coefficient $b$ is small throughout, yet
+\[
+ h=\tfrac14\int_{\Ls}^{\Ls/2}\frac{m(\ell)-1}{m(\ell)}\dd\ell
+    =\tfrac q2\log 2+O_p(\Ls^{-1}).
+\]
+The difference between $1+h$ and $e^h$ need not vanish as $\eps\to0$. This is the secular term resummed by the amplitude equation. The comparison coordinates themselves were chosen using the remaining phase.
+
+\newpage
+\topline{02 / ERROR CONTROL}{How to propagate both modes to the start}
+The residual alone gives no uniform estimate over many oscillations. A convenient state for $0\le t\le t_*$ is
+\[
+ W(t)=\sqrt{\omega(t)/\omega_*}\begin{pmatrix}x(t)\\ x'(t)/\omega(t)\end{pmatrix},
+ \qquad W(t_*)=(x(t_*),\partial_s x(t_*))^{\mathsf T}.
+\]
+Choose $C_*$ so the approximation on page 2 matches this vector at $z=1$. With $F_z$ denoting differentiation in $z$, its two rows there are $F$ and $-F_z+bF/2$. The matrix is invertible by the Bessel Wronskian.
+
+\note{For $\norm{W(t_*)}\le1$ the following vector has uniform absolute error $O_p(\Ls^{-2})$ in $W$ from $t=0$ to $t_*$,
+\[
+ W_{\rm app}=\sqrt z\begin{pmatrix} F \\ -F_z+\mathbf 1_{\{\ell\ge\Ls/2\}}\,b F/(2z)\end{pmatrix}C_* .
+\]
+On the early interval the second row estimates velocity directly. This avoids differentiating a singular prefactor at $t=0$ when $p<1$.}
+
+\sect{Where the residual is small}
+Let $z_m=z|_{\ell=\Ls/2}$. For $1\le z\le z_m$, $f=X/R$ satisfies
+\[
+ f_{zz}+z^{-1}f_z+f=\frac{\dot b/2+b^2/4}{z^2} f .
+\]
+The Bessel matrix with rows $F,F_z$ has norm $O(z^{-1/2})$ and inverse norm $O(z^{1/2})$ by its asymptotics and determinant $2/(\pi z)$. Variation of constants gives a coefficient perturbation bounded by $C_p\Ls^{-2}z^{-2}$. Integrating from 1 and applying Gronwall proves the estimate here. At the join, $z_m\asymp_p e^{\Ls/4}$, so dropping the term with $b/z_m$ costs exponentially little.
+
+\sect{Where the phase is large}
+The exact state obeys $W'=\omega J W+(\kappa/4)\operatorname{diag}(-1,1)W$, with $J_{12}=1$, $J_{21}=-1$, $J_{11}=J_{22}=0$. Rotate away the first term. The entries left are multiples of $\kappa e^{\pm2i\int^t\omega}$ or their real and imaginary parts. For $\ell<e^{-d\Ls}$ their integral in absolute value is $O(e^{-d\Ls})$. On $[e^{-d\Ls},\Ls/2]$,
+\[
+ \kappa/\omega=2m(\Ls)(\ell/\Ls)^q e^{(\ell-\Ls)/2}
+\]
+has exponentially small supremum for sufficiently small fixed $d>0$ and at most one extremum. Integration by parts therefore gives an exponentially small primitive. A second integration by parts against the rotated state bounds its change by this size times $(1+O(\Ls))\sup\norm{W}$, which can be absorbed. The large-$z$ Bessel matrix gives the same rotation up to $O(1/z_m)$. This proves the claim and permits inversion at the initial point.
+
+\sect{Use with initial data}
+For $Z=z(0)$, solve $\sqrt Z\,\binom{F}{-F_z} C_*=W(0)$ with the two rows evaluated at $Z$. Its determinant is $-2/\pi$ and its entries stay bounded. Use the rows at $z=1$ to set initial data for page 4. The error is proportional to $\norm{W(0)}$, so the normalization of the supplied data matters. The bound is absolute in this state and gives no relative accuracy at a zero.
+
+\newpage
+\topline{03 / THE TRANSITION}{From oscillation to free drift}
+The resummed factor on page 2 is useful down to $z=1$. Extrapolating it alone to $z=0$ can distort the asymptotic drift. Switch at $s=0$ to an expansion with the same position and velocity. Since $\omega_*t_*=p\Ls/(2m(\Ls))$, the exact equation is $x_{ss}+K_L(s)x=0$, with
+\[
+ K_L(s)=\exp\!\left\{-\Ls\left[\left(1+\frac{2m(\Ls)s}{p\Ls}\right)^p-1\right]\right\}
+ =e^{-2s}\left(1+\frac{q}{\Ls}V(s)\right)+\mathcal E_L(s),\quad V(s)=4s-2s^2 .
+\]
+Take $u_0$ to be the combination of $J_0(e^{-s}),Y_0(e^{-s})$ matching the data at zero and solve
+\[
+ u_1''+e^{-2s}u_1=-V(s)e^{-2s}u_0,\qquad u_1(0)=u_1'(0)=0 .
+\]
+For fixed $A_0>0$, bounded data and $\splus=\max(s,0)$, the error $e=x-u_0-qu_1/\Ls$ obeys
+\[
+ \boxed{\displaystyle\sup_{s\ge-A_0}\left(\frac{|e(s)|}{1+\splus}+|e'(s)|\right)
+   =O_{p,A_0}(\Ls^{-2}).}
+\]
+This controls the limiting velocity. The displacement error can grow linearly in $s$.
+
+\sect{Why the estimate holds on an infinite interval}
+For fixed $A,n\ge0$ and $0<h<\min(1,p)$, the integral of $|\mathcal E_L|$ against $(1+\splus)^n\exp(A\splus^h)$ is $O(\Ls^{-2})$. Up to $s=c\Ls$ for small fixed $c>0$, Taylor expansion of the exponent gives a remainder bounded by $C\Ls^{-2}(1+\splus)^4e^{-\splus}$ after exponentiation. Beyond that point $K_L\le C\exp(-c_p s^{\min(1,p)})$, which makes the tail smaller than any inverse power of $\Ls$.
+
+The free integral equation uses the kernel $(s-v)K_L(v)$ on $0\le v\le s$. Divide by $1+s$, bound the free term and apply Gronwall with integrable weight $(1+v)K_L(v)$. Differentiating the integral controls velocity. This argument also applies to forcing with finite $L^1$ norm, and the interval $[-A_0,0]$ is compact. It gives linear growth for $u_0,u_1$. Inserting the approximation leaves only
+\[
+ \mathcal E_L(u_0+qu_1/\Ls)+(q/\Ls)^2 V e^{-2s}u_1,
+\]
+whose integral in absolute value is $O(\Ls^{-2})$. Applying the same estimate with zero data proves the stated error bound.
+
+\sect{A check on the running amplitude}
+For $p=2$, $\Ls=12$, the relative Frobenius error in the two columns of $W(0)$ is $0.1803$ with $R$ replaced by $1+\log R$, and $0.00230$ with the resummed $R$. At $p=0.51$ the corresponding errors are $0.8535$ and $0.0555$. These diagnostics use the same coefficients matched at $z=1$ and change the amplitude only at the early endpoint.
+
+\sect{What happens to a general trajectory?}
+The integral formula also gives $x(s)=a_\infty+b_\infty s+o(1)$, where
+\[
+ b_\infty=x_s(0)-\int_0^\infty K_L x\dd s,\qquad
+ a_\infty=x(0)+\int_0^\infty sK_L x\dd s .
+\]
+The same moment bounds control both constants to order $\Ls^{-2}$ when using the corrected solution. To first order one can replace $K_L$ by its two displayed terms. The bounded initial direction has $b_\infty=0$.
+
+\newpage
+\topline{04 / THE LAST ZERO}{What the correction changes}
+\begin{center}
+\includegraphics[width=.98\linewidth]{transition.png}
+\end{center}
+\captext{\textbf{Left.} $p=2$, $\Ls=12$, $(x,x_s)=(1,0)$ at zero. The leading WKB curve is $K_L^{-1/4}(\cos\theta-\frac12m(\Ls)\sin\theta)$, with $\theta=\int_0^s\sqrt{K_L(v)}\dd v$. It leaves the plotted range. \textbf{Right.} Maximum weighted entry error for both initial basis vectors sampled on $[-1.25,40]$ against DOP853. At $\Ls=80$ the first correction reduces the error from $0.0478$ to $0.00203$.}
+
+\sect{The bounded mode locates the threshold}
+Choose $w(+\infty)=1$, $w'(+\infty)=0$ in the $s$ coordinate. Its last zero gives the earliest kick time that never turns (page 6). At leading order $w_0=J_0(e^{-s})$. Put $j=j_{0,1}$, $s_0=-\log j$ and $C=w_0'(s_0)=jJ_1(j)>0$. The first correction $w_1$ solves the forced equation on page 4 with $w_0$ as input and zero terminal data. The backward integral estimate on page 6 justifies the expansion. Integrating $(w_0w_1'-w_0'w_1)'=-Ve^{-2s}w_0^2$ gives
+\[
+ \boxed{\omega_*(T-t_*)=s_0+\frac{qD}{\Ls}+O_p(\Ls^{-2}),\quad
+ D=\frac{1}{C^2}\int_{s_0}^\infty Ve^{-2s}w_0^2\dd s=C^{-2}-s_0^2.}
+\]
+Indeed $E=w_0'^2+e^{-2s}w_0^2$ satisfies $E'=-2e^{-2s}w_0^2$ and $E=(w_0w_0')'-E'$. Hence $\int_{s_0}^\infty E=C^2$. Integrate $-(2s-s^2)E'$ by parts and use the second identity in $\int(2-2s)E$. The result is $1-s_0^2 C^2$. Numerically $s_0=-0.87747737$ and $D=-0.12838580$.
+
+\sect{Check the size of the effect}
+At $p=2$, $\Ls=40$, the numerical zero is $-0.87896666$. The correction gives $-0.87908219$, reducing the absolute error by a factor of about 13. For $p=1$ the leading solution is exact whenever the zero lies in the physical interval.
+
+\note{\small At $p=0.51$, $\eps=1$, the loss $\Ls$ is only $6.94$. In original time units the prediction moves from $16.44$ to $17.01$. Direct integration gives $17.7960$. The stochastic comparison on page 13 uses a different limit.}
+
+\newpage
+\topline{05 / WEAK FRICTION}{A Gaussian shift of the kick threshold}
+Let $B_H$ be standard fractional Brownian motion, $0<H<1$. Use the continuous system
+\[
+ M(t)=e^{\sigma B_H(t)},\qquad x'=y/M,\quad y'=-Mk x .
+\]
+This fixes the friction convention pathwise, corresponding to Stratonovich noise for $H=1/2$. There is no mean friction. In scaled time, divide $M$ by $M(t_*)$. Stationary increments and self-similarity give the law $e^{\alpha B(s)}$ with $B$ a two-sided copy anchored at zero and $\alpha=\sigma/\omega_*^H$.
+
+\sect{The joint expansion}
+Fix $p>H$. Couple the scaled problems using the same $B$ and let $\Ls\to\infty$, $\alpha\to0$. With the notation on page 5,
+\[
+ \boxed{\displaystyle
+ \omega_*(T-t_*)=s_0+\frac{qD}{\Ls}+\alpha Z_H+
+ O_{p,B}\!\left((\Ls^{-1}+|\alpha|)^2\right),\qquad
+ Z_H=\frac1{C^2}\int_{s_0}^{\infty} w_0 w_0'\dd B .}
+\]
+The integral is a centered Gaussian linear functional, defined by integration by parts. The error bound holds pathwise with a random constant in this coupling. At fixed $\sigma>0$, $\alpha$ grows as $\eps$ decreases, so this formula requires a separate weak-noise limit.
+
+\sect{A backward integral proof}
+Normalize the bounded mode by its limiting value 1 and zero limiting flux $e^{\alpha B}w'$. On $s\ge-1.25$ it satisfies
+\[
+ w(s)=1-\int_s^\infty K_L(v)w(v)\int_s^v e^{\alpha(B(v)-B(u))}\dd u\dd v .
+\]
+Almost surely $|B(s)|\le C_B(1+\splus)^h$ for $H<h<\min(1,p)$. The kernel and its first two $\alpha$ derivatives are bounded by integrable functions of $v$ uniformly for bounded $\alpha$ and large $\Ls$, by page 4. Ordered iterated integrals have the factorial bound $\norm{g}_1^n/n!$ for an integrable majorant $g$. Thus the inverse is bounded and Taylor expansion is valid in supremum norm, also for the first $s$ derivative by the flux formula.
+
+The $\alpha$ coefficient $u$ at $\Ls=\infty$ satisfies $u''+e^{-2s}u=-w_0'B'$ in distributions. Integrating the Wronskian as on page 5 gives $-u(s_0)/C=Z_H$. The simple zero persists, and uniform convergence excludes later zeros. Expanding there uses only the smooth leading mode and bounded first derivatives of the corrections.
+
+\sect{Why the zero is exactly the cutoff}
+Write $z_0$ for the last zero in original time and $y_w=Mw'$. After it $w>0$ and $y_w=\int_t^\infty Mkw>0$. For a kick at $a\ge z_0$, $wy-y_wx$ is constant and starts nonnegative. At a first turn it would be negative. A never-turning earlier kick gives a negative value at $z_0$, yet the limit inferior is nonnegative since $y_w x\to0$ by $p>h$ and $0<y(t)\le y(a)$. Both contradictions establish the assertion.
+
+\sect{A limit in distribution}
+If $\Ls^{-2}=o(\alpha)$, subtract $s_0+qD/\Ls$ from the scaled threshold and divide by $\alpha$. The remainder tends to zero almost surely under this coupling, giving convergence in law to $Z_H$. Centering only at $s_0$ generally requires $\Ls^{-1}=o(\alpha)$.
+
+\newpage
+\topline{06 / STOCHASTIC AMPLITUDES}{How noise accumulates over many cycles}
+The kick calculation uses the noise in a window of width $1/\omega_*$. Now follow a spring already moving at $t=0$. For this calculation take Brownian friction, $H=1/2$, and define
+\[
+ \tau=\sigma^2 t,\quad \tau_*=\sigma^2 t_*,
+ \qquad \tau_*=(\omega_*t_*)\alpha^2
+ =\frac{p\Ls}{2m(\Ls)}\alpha^2 .
+\]
+Thus $\tau_*$ can stay of order one while $\alpha\to0$. We can analyze this regime for any fixed $p>0$ on $[0,t_*]$. Talking about a finite noisy kick threshold also requires $p>1/2$.
+
+\sect{Separate the deterministic motion}
+Let $G(t)$ carry the noiseless state $W(0)$ on page 3 to $W(t)$, so $G(0)=I$. Its determinant is 1 by the zero trace of its generator. Page 3 bounds $G$ and $G^{-1}$ uniformly through $t_*$. For the noisy motion introduce two coefficients
+\[
+ A=G^{-1}W,\qquad P=\operatorname{diag}(0,1),\qquad
+ N(t)=G(t)^{-1}PG(t),\qquad N^2=N .
+\]
+The flux system on page 6 gives $\dd x'=-\omega^2 x\dd t-\sigma x'\circ\dd B$. The deterministic terms cancel in the product for $A$. In Stratonovich and then Itô form,
+\[
+ \dd A=-\sigma NA\circ\dd B
+       =-\sigma NA\dd B+\tfrac12\sigma^2 NA\dd t .
+\]
+Consequently the mean $a=\EE A$ satisfies $a'=\sigma^2 Na/2$ exactly. The same cancellation for smooth approximations to fractional noise defines the pathwise evolution by page 6. The Itô drift and the averaging calculation below are Brownian.
+
+\sect{Renormalize the secular term}
+One iteration starting from $a(t_0)$ gives a multiplier
+\[
+ I+\tfrac12\sigma^2\int_{t_0}^t N(v)\dd v
+ =I+\tfrac14\sigma^2(t-t_0)I+
+ \tfrac12\sigma^2\int_{t_0}^t (N(v)-I/2)\dd v .
+\]
+The first correction grows with elapsed time. Split it at an arbitrary time $\mu$ and absorb $\sigma^2(\mu-t_0)/4$ times the starting vector into a running vector $c(\mu)$. Requiring $[1+\sigma^2(t-\mu)/4]c(\mu)$ to be independent of $\mu$ at $\mu=t$ gives a CGO equation for the mean [2]. In the slow clock it reads
+\[
+ \boxed{\frac{\dd c}{\dd\tau}=\tfrac14c,\qquad
+ \sup_{0\le t\le t_*}\norm{\EE A(t)-e^{\sigma^2t/4}A(0)}=o(1).}
+\]
+The estimate assumes bounded $\tau_*$ and a fixed deterministic initial vector as $\eps\downarrow0$. Page 8 justifies dropping the oscillatory integral and controls the higher iterations. This is a statement about the mean vector. A typical path fluctuates.
+
+\newpage
+\topline{07 / STOCHASTIC AVERAGING}{What happens to an individual amplitude?}
+Take a deterministic unit vector $A(0)$ and suppose $\tau_*\to\tau_0<\infty$ as $\eps\downarrow0$. The logarithm of the length of the two coefficients has the limit
+\[
+ \boxed{\log\norm{A(t_*)}\ \Longrightarrow\
+    \gauss\left(\tau_0/8,\,3\tau_0/8\right).}
+\]
+The second parameter is the variance. The length is measured after removing deterministic propagation. In particular it differs from the absolute displacement.
+
+\sect{Average the rapidly rotating projector}
+For any fixed $0<\rho<1$, page 3's rotation argument applies up to $\rho t_*$ by replacing the endpoint $\Ls/2$ with $\rho^p\Ls$. Thus $G(t)=\exp(J\theta(t))+o(1)$ uniformly there, where $\theta(t)=\int_0^t\omega(v)\dd v$. For $k=2,4$ and $u\le\rho$, integration by parts and monotonicity of $\omega$ give
+\[
+ \left|\int_0^u e^{ik\theta(t_*v)}\dd v\right|
+ \le \frac{C_k}{t_*\omega(\rho t_*)}=o(1).
+\]
+Conjugating $P$ by the rotation has constant component $I/2$ and second harmonics. The last fraction $1-\rho$ of the interval contributes at most $C(1-\rho)$ by the uniform bound on $N$. Sending $\rho$ to 1 gives $\sup_{u\le1}\norm{\int_0^u(N(t_*v)-I/2)\dd v}=o(1)$. The mean and its $u$ derivative are uniformly bounded by the mean equation. Integration by parts against the mean, followed by Gronwall, proves page 7's estimate.
+
+\sect{Average the logarithm}
+The linear flow is invertible. Set $n=A/\norm A$, $f=n^{\mathsf T}Nn$ and $h=\norm{Nn}^2$. Itô's formula gives
+\[
+ \dd\log\norm A=-\sigma f\dd B+
+ \sigma^2\left(\tfrac12(f+h)-f^2\right)\dd t .
+\]
+For a frozen direction and a rotating orthogonal projector, $f=h=\sin^2(\theta+\varphi)$ for some phase $\varphi$ up to a sign of $\theta$. The averages of $f,h,f^2$ are $1/2,1/2,3/8$. The preceding primitive bounds apply on every subinterval uniformly over the frozen direction, including the fourth harmonic in $f^2$.
+
+In $u=t/t_*$ the direction has bounded drift and diffusion coefficients by Itô's formula, homogeneity and bounded $\tau_*$. Hence $\EE\norm{n(t_*u)-n(t_*v)}^2\le C|u-v|$. Freeze it at left endpoints of a fixed partition of mesh $\Delta$. The expected integrated error is $O(\sqrt\Delta)$ because the three functions are uniformly Lipschitz in $n$. First pass to the rapid rotation limit and then let $\Delta\downarrow0$. The integrated drift tends in probability to $\tau_0/8$, and the martingale's quadratic variation to $3\tau_0/8$. The continuous martingale time-change theorem gives the stated limit, including zero by continuity.
+
+\note{\small At $\tau_0=1$ the log length has limiting standard deviation $\sqrt{3/8}\approx0.61$. Yet a fresh kick has $\alpha\sim\sqrt{2/(p\Ls)}$, so its scaled threshold tends to $s_0$ when $p>1/2$.}
+
+\newpage
+\topline{08 / FINITE LOCAL NOISE}{A random correction to the last zero}
+Return to fractional Brownian friction at fixed $p>H$. What happens when noise is already appreciable during one oscillation? On a time interval of length $1/\omega(t)$ the standard deviation of the log friction increment is $g=\sigma\omega^{-H}$. In the log phase coordinate the corresponding local time scale is $|dt/dr|=z/\omega$. Thus for $\sigma>0$,
+\[
+ \frac{\dd\log g}{\dd\ell}=\frac H2,\qquad
+ \frac{\dd\log[\sigma(z/\omega)^H]}{\dd r}=-Hb .
+\]
+Both strengths equal $\alpha$ at $z=1$. These are scaling identities. The running constants on pages 2 and 7 come from summing secular terms.
+
+\sect{A limiting spring for each noise strength}
+Use a common two-sided path as on page 6. Write $M=e^{a B(s)}$, $a\ge0$. On the full real line let $w_a$ have limiting value 1 and zero limiting flux at $+\infty$, with
+\[
+ (M w_a')'+M e^{-2s}w_a=0,\qquad
+ S_a=\text{last zero of }w_a .
+\]
+Here the subscript $a$ denotes noise strength. The terminal integral gives a unique solution on each right half-line. It is positive eventually. On $[-j-1,-j]$ for large integers $j$, $\sup|\log M|=o(j)$ almost surely. In the coordinate $\int M^{-1}\dd s$ the interval length is at least $e^{-o(j)}$ and the squared frequency $M^2 e^{-2s}\ge e^{2j-o(j)}$. Sturm comparison gives zeros there. Uniqueness makes every zero simple.
+
+Let $S_{L,\alpha}=\omega_*(T-t_*)$. When $\alpha\to a<\infty$ and $\Ls\to\infty$, the estimates on pages 4 and 6 give $S_{L,\alpha}\to S_a$ almost surely under this coupling. Indeed choose an integer lower endpoint to the left of the last zero. Uniform convergence of the modes and their first derivatives on this half-line preserves that zero and excludes later ones. Its left endpoint is eventually inside the physical domain.
+
+\sect{Keep the first effect of curvature}
+For fixed $\alpha=a$ and any $0<\gamma<H$, the correction is
+\[
+ \boxed{S_{L,a}= S_a+\frac{qD_a}{\Ls}+O_{p,B,a,\gamma}(\Ls^{-1-\gamma}),\qquad
+ D_a=\frac{\int_{S_a}^\infty M V e^{-2s} w_a^2\dd s}
+ {M(S_a)w_a'(S_a)^2}.}
+\]
+Indeed the same bounded Volterra inverse gives $w_{L,a}=w_a+(q/\Ls)u+O(\Ls^{-2})$ in $C^1$ on that half-line. The linear response satisfies
+\[
+ (M u')'+M e^{-2s}u=-M V e^{-2s}w_a
+\]
+with zero terminal value and flux. Integrating the weighted Wronskian yields $-u(S_a)/w_a'(S_a)=D_a$. The root moves by $O(\Ls^{-1})$. Since $w_a'=M^{-1}(Mw_a')$ is locally $\gamma$-Hölder, the Taylor remainder at the root is $O(\Ls^{-1-\gamma})$. At $a=0$ one recovers page 5 with a smooth remainder. These estimates are pathwise and need not hold uniformly as $a$ grows.
+
+\newpage
+\topline{09 / NUMERICAL CHECKS}{How much does the correction improve the fit?}
+\begin{center}
+\includegraphics[width=.95\linewidth]{amplitude.png}
+\end{center}
+\captext{\textbf{Left.} $p=1$, $z(0)=8192$, $A(0)=(1,0)^{\mathsf T}$. Each point uses a different $\sigma$ and the same end time $t_*$. \textbf{Right.} $p=2$, $H=1/2$, $\alpha=0.65$. The blue line measures how much the corrected residual changes when the grid spacing doubles.}
+
+\sect{A mean and a distribution}
+For $p=1$ the propagator is exactly $G=U(z)U(z(0))^{-1}$ with $U=\sqrt z\binom{F}{-F_z}$. Freezing $N$ at each midpoint gives the update $e^{bN}=I+(e^b-1)N$, with $b=\sigma^2\Delta t/2$ for the mean or $b=-\sigma\Delta B$ for a sample. At $\tau_*=4$ the numerical mean is $(2.5814,0.1107)$. The first-order prediction for its first component is 2 and the resummation gives 2.7183. Refining the grid changes the mean by $0.000088$.
+
+At $\tau_*=1$, 4,096 paths give log length mean $0.1253$ and variance $0.3649$ versus $0.125$ and $0.375$. The maximum empirical CDF gap to the limiting normal is $0.0108$. Smaller initial phases in \texttt{amplitude.csv} give nonmonotone gaps.
+
+\sect{A paired test of the random zero}
+Use 2,048 paths per $H$, with both springs driven by the same increments on $[-3,20]$. The table reports RMS differences in scaled time at $\Ls=48$, using spacing $1/512$ and a paired comparison with $1/256$. The final column measures the mesh effect on the individual finite-$L$ zero.
+\begin{center}\small
+\begin{tabular}{ccccc}
+\toprule
+$H$ & Leading error & Corrected error & Residual change & Zero change\\
+\midrule
+0.4 & 0.003645 & 0.000287 & 0.000098 & 0.000753\\
+0.5 & 0.003843 & 0.000258 & 0.000050 & 0.000372\\
+0.7 & 0.004521 & 0.000275 & 0.000013 & 0.000077\\
+\bottomrule
+\end{tabular}\end{center}
+Pairing cancels part of the numerical error. The improved residual is evidence for the correction on these grids. Individual zeros can be less accurate. These checks provide no certified bound on discretization, truncation or sampling error.
+
+\sect{An exact law at finite noise}
+At $H=1/2$, $a=2$, the exponential law in [1] gives $2S_2+\log 4$ standard Gumbel. In the original $p=1$ coordinates take $\sigma^2=2\eps$, $\omega_*=\eps/2$ and let the physical left endpoint recede to $-\infty$ in $s$. This removes the atom from clipping at $t=0$. With 4,096 paths on $[-3,24]$ the observed CDF gap is $0.0122$.
+
+\newpage
+\topline{10 / STRONG LOCAL NOISE}{When the spring ages during the wait}
+Fix $p>H$ and let both $\alpha$ and $\Ls$ tend to infinity. Set $a_*=\omega_*t_*$. Choose a waiting time $d>0$ in the $s$ coordinate by balancing stiffness loss and a typical log friction fluctuation,
+\[
+ V_L(d):=-\log K_L(d)=\Ls\big[(1+d/a_*)^p-1\big]=\alpha d^H=:N,
+ \qquad \rho=d/a_* .
+\]
+The logarithmic derivative $d V_L'(d)/V_L(d)$ is between $m_0=\min(1,p)$ and $\max(1,p)$ by integrating the derivative of $(1+x)^p$. Since $m_0>H$, the balance has exactly one solution. For fixed $d$, $V_L(d)\to 2d$, so $d,N\to\infty$ and $\log d=o(N)$.
+
+\sect{A family of limiting walls}
+Along a subsequence $\rho\to\rho_0\in[0,\infty]$,
+\[
+ \frac{V_L(dr)}N=h_\rho(r)=\frac{(1+\rho r)^p-1}{(1+\rho)^p-1},
+ \qquad h_0(r)=r,\quad h_\infty(r)=r^p.
+\]
+Convergence to $h_{\rho_0}$ is locally uniform by monotonicity in $r$ and continuity of the limit. Also $h_\rho(r)\ge r^{m_0}$ for $r\ge1$. For a fresh one-sided fractional Brownian motion put $Y(r)=B_H(r)-\min_{0\le v\le r}B_H(v)$. Then
+\[
+ \boxed{\frac{S_{L,\alpha}}{d}\Longrightarrow Z_{\rho_0}
+ =\sup_{r\ge0}\{h_{\rho_0}^{-1}(Y(r))-r\}.}
+\]
+The variable is finite by the power bound and positive almost surely by the fractional Brownian iterated logarithm law at zero, since the wall there has exponent $1$ or $p$ greater than $H$.
+
+\sect{Pass from a kick to a maximum}
+At kick time $s=dx$, $x>0$, stationary increments and self-similarity give the following kernel on $L^2(0,\infty)$ in law,
+\[
+ C_x(r,v)=d\,\mathbf1_{0\le v\le r}
+ \exp\!\left(\tfrac N2[B_H(r)-B_H(v)-h_\rho(x+r)]\right).
+\]
+A kick never turns exactly when $\norm{C_x}_{\rm op}\le1$ [1]. Indeed before rescaling, the norm condition is $\int MkX^2\le\int M(X')^2$ for test functions vanishing at the kick, by setting $f=\sqrt M X'$. A positive increasing solution implies this by completing the square with $Mx'/x$. At a first turn, extending the trajectory constantly thereafter violates the inequality.
+
+Couple these kernels with one $B_H$ for each fixed $x$. If $x>Z_{\rho_0}$ the limiting bracket in the exponent is strictly negative on compact triangles. For large $r$ the bracket is at most $-r^{m_0}/2$ uniformly by the path growth bound. Thus the Hilbert--Schmidt norm tends to zero. If $x<Z_{\rho_0}$ a fixed rectangle inside the triangle has a uniformly positive bracket. Testing on the normalized indicator of its input interval makes the norm diverge. At continuity points equality has probability zero. This proves the limit by the CDF criterion and positivity of $Z_{\rho_0}$.
+
+\newpage
+\topline{11 / A BROWNIAN BENCHMARK}{A bridge law and finite bounds}
+When $\rho\to0$, $d\sim(\alpha/2)^{1/(1-H)}$ and the wall is linear. At $p=1$ it is linear for every $\rho$. Take $H=1/2$ and $p=1$, so $d=\alpha^2/4$. Write $S_\alpha$ for the full-line zero and $Z=\sup_{r\ge0}(Y(r)-r)$. By Lévy's identity, $Y$ has the law of $|B|$. For $x>0$, put $r=xu/(1-u)$. The process $(1-u)B(r)/\sqrt{x}$ has the covariance of a standard Brownian bridge $\beta$. Hence [4]
+\[
+ F(x)=\Prob(Z\le x)=\Prob\left(\sup_{0\le u\le1}|\beta(u)|\le\sqrt x\right)
+ =1+2\sum_{k=1}^\infty(-1)^k e^{-2k^2 x}.
+\]
+Extend $F$ by zero on $x\le0$. Its median is about $0.684878$. This result concerns strong noise. The finite-noise Gumbel check on page 10 uses $d=1$.
+
+\sect{How far can the finite spring be from the limit?}
+Let $F_d(x)=\Prob(S_\alpha/d\le x)$ for $x\ge0$, $d\ge4$. Clipping at the physical left endpoint leaves this probability unchanged when $t_*\ge0$. Put $\eta=1/d$, $R=8\log d$, $h=d^{-2}$, $J=\lceil R/h\rceil+1$, $q_d=4\sqrt{h\log(4Jd^2)}$ and let $\Psi$ denote the standard normal upper tail. Then
+\[
+ \begin{split}
+ F_d(x)&\ge F\big((1-\eta)(x-d^{-1}\log(1/(2\eta)))\big),\\
+ F_d(x)&\le F(x+2q_d+d^{-1}\log d)+d^{-2}+4\Psi(\sqrt R).
+ \end{split}
+\]
+For the first bound put $V_b=\sup_{r\ge0}(Y(r)-br)\eqd Z/b$ by scaling. Since $N=2d$, integrating the squared kernel gives
+\[
+ \norm{C_x}_{\rm HS}^2\le d^2 e^{2d(V_{1-\eta}-x)}
+ \int_0^\infty r e^{-2d\eta r}\dd r
+ =\frac{e^{2d(V_{1-\eta}-x)}}{4\eta^2}.
+\]
+For the second bound, the probability that $Y(r)>r$ anywhere after $R$ is at most $4\Psi(\sqrt R)$ by Brownian time inversion and reflection. On all intervals $[jh,(j+2)h]$, $0\le j<J$, the oscillation of $B$ is at most $q_d$ except with probability at most $4J\exp(-q_d^2/(16h))=d^{-2}$, by reflection and a union bound.
+
+Outside these exceptional events, if $Z>x+2q_d+d^{-1}\log d$, choose $v\le r\le R$ witnessing that strict inequality for $B(r)-B(v)-r$. Then $r-v>2h$, since any interval of length $2h$ can be split into two of length $h$. On inputs $[v,v+h]$ and outputs $[r-h,r]$ the loss in the increment is at most $2q_d$. The kernel exceeds $d^2$ there, so its norm exceeds $hd^2=1$.
+
+\note{\small At the limiting median, the two expressions give approximately $0.49913$ and $0.50580$ for $d=10^4$, and $0.499987$ and $0.500073$ for $d=10^6$. These are floating-point evaluations of inequalities, without certified rounding.}
+
+\newpage
+\topline{12 / INTERPRETATION}{How the two limiting questions fit together}
+\sect{Slow aging at fixed exponent}
+For fixed positive $\sigma$ and fixed $p>H$, take $\eps\downarrow0$. Now $\alpha=\sigma e^{H\Ls/2}$ grows exponentially while $a_*=\omega_*t_*$ grows only linearly in $\Ls$. At any fixed multiple of $a_*$ the left side of the balance on page 11 is $O(\Ls)$ and the right side is exponentially larger. Thus $\rho\to\infty$. The balance becomes $\eps(d/\omega_*)^p\sim\sigma(d/\omega_*)^H$. Since $t_*$ is negligible on this scale,
+\[
+ \boxed{\frac{T}{(\sigma/\eps)^{1/(p-H)}}\Longrightarrow
+ \sup_{r\ge0}\left\{Y(r)^{1/p}-r\right\}.}
+\]
+If $p\ne1$, extrapolating the local exponential approximation across this wait changes the limiting wall. The ratio $\rho$ tells us when the curvature of the original stiffness matters.
+
+\sect{Approaching the oscillation boundary}
+Instead hold $\eps,\sigma>0$ fixed and let $p\downarrow H$. Dilating time by $\lambda$ multiplies $\eps/\sigma$ by $\lambda^{p-H}$ in the comparison of log stiffness loss with log friction increments. As $p-H$ shrinks, many scales can compete. The tail argument on page 11 is not uniform in this gap. The earlier fractional study [1] uses Gaussian extremes on logarithmic time to obtain a Gumbel limit in this regime.
+
+For example, at $p=0.51$, $\eps=1$, the deterministic cutoff is about $17.8$. At $\sigma=1$ with Brownian friction the estimated median is near $10^{38}$ [1]. The numerical estimate uses a separate boundary calculation. It is not a prediction from the weak expansion on page 6.
+
+\sect{Scope and attribution}
+The CGO steps sum growing amplitude terms. The deterministic factor can also be derived by the classical removal of a first derivative. The transition error uses Bessel comparison [3] and integral estimates. The strong-noise law uses scaling and the kick criterion. The Brownian amplitude limit leaves open a corresponding calculation with correlated increments. All proposed arguments are presented for independent checking. No priority claim is made.
+
+\sect{References and reproducibility}
+{\small
+\newcommand{\entry}[2]{\par\noindent\hangindent=2em\hangafter=1\makebox[2em][l]{\textbf{[#1]}}#2\par}
+\newcommand{\repo}[2]{\href{https://github.com/oyvindar/noisy-aging-spring/blob/17adb80bdf298ede3c5150f52dae3f9c92fa6a8d/#1}{#2}}
+\entry{1}{\O.~A.~Roth, \repo{paper/noisy-aging-spring.pdf}{original spring paper} (model and exact law), \repo{research/critical-limit/near-critical-kicks.pdf}{Brownian cutoff study} (operator criterion on p.~2 and median calculation), and \repo{research/fractional-crossover/fractional-spring.pdf}{fractional extension} (critical limit). See the \href{https://github.com/oyvindar/noisy-aging-spring/tree/main/research/renormalization}{code, data and numerical methods for this note}.}
+\entry{2}{L.-Y.~Chen, N.~Goldenfeld and Y.~Oono, \href{https://arxiv.org/abs/hep-th/9506161}{\emph{The Renormalization Group and Singular Perturbations}}, Phys.\ Rev.\ E \textbf{54}, 376--394 (1996).}
+\entry{3}{C.~D.~Long, \href{https://hexagonmath.org/pdf/2612.07724v2}{\emph{Aging oscillators beyond exponential decay}}, v2. Related Bessel comparison with varying order and a second-order connection estimate.}
+\entry{4}{P.~Salminen and M.~Yor, \href{https://arxiv.org/abs/1012.2038}{\emph{On hitting times of affine boundaries by reflecting Brownian motion and Bessel processes}}, Corollary 5. The bridge transformation and distribution are classical.}
+}
+\end{document}
