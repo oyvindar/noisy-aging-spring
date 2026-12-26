@@ -1,13 +1,14 @@
 # A noisy aging spring
 
-**Without noise, the cutoff is about 17.8. With Brownian friction, the estimated median cutoff is near 10³⁸.**
-In both experiments the stiffness is $`k(t)=e^{-t^{0.51}}`$. Kick the mass from equilibrium with positive velocity. After the cutoff, every later kick keeps moving forward forever. The noisy experiment uses $`\sigma=1`$ with zero mean friction. All times are in model units.
+Kick a spring that is losing its stiffness. Kick it late enough and it never turns back. **Without noise, late enough means after about 17.8. With random friction, the estimated median is about 10³⁸.**
+
+In this example the stiffness is $`k(t)=e^{-t^{0.51}}`$. Each kick starts the mass at equilibrium with positive velocity. On a given noise path, the earliest time from which a kick never turns is the **cutoff** T. With zero-mean Brownian friction of strength σ = 1, that time varies from one noise path to the next. All times are in model units.
 
 ![The estimated chance of never turning reaches 50 percent near ten to the power 38. Orange markers bound the median between ten to the powers 36 and 43.](research/critical-limit/animations/kick-probability.gif)
 
-[Watch in HD](research/critical-limit/animations/kick-probability.mp4) · [Still figure](research/critical-limit/median.png) · [Read the near-critical note](research/critical-limit/near-critical-kicks.pdf) · [Reproduce the estimates](research/critical-limit/README.md)
+[Watch in HD](research/critical-limit/animations/kick-probability.mp4) · [Still figure](research/critical-limit/median.png) · [Gumbel limit and proof (PDF)](research/critical-limit/near-critical-kicks.pdf) · [Reproduce the estimates](research/critical-limit/README.md)
 
-The orange markers put **every median between 10³⁶ and 10⁴³**. The teal curve estimates the chance that a kick never turns. Throughout that interval, replacing the spring by a Brownian boundary problem changes the probability by less than $`3\times10^{-15}`$ (page 9). The numerical solver and the animation's interpolation introduce separate errors.
+The teal curve estimates the chance that a kick never turns. The orange markers put every median of T between **10³⁶ and 10⁴³**. The [research note](research/critical-limit/near-critical-kicks.pdf) derives a **Gumbel limit** for the fluctuations of the rescaled cutoff as the exponent approaches 1/2 from above.
 
 ## Why does noise matter?
 
@@ -34,18 +35,33 @@ c=\frac{\varepsilon}{\sigma}
 \quad\longmapsto\quad c\,\lambda^{p-H}.
 ```
 
-At $`p=H`$ the ratio stays fixed. Just above it, the ratio grows so slowly that the noise gets many chances to make an exceptional excursion. The [near-critical note](research/critical-limit/README.md) estimates this effect. A [separate extreme-value draft](research/extreme-values/README.md) derives a candidate Gumbel limit for Brownian friction and compares two ways of rescaling the cutoff.
+At $`p=H`$ the ratio stays fixed. Just above it, the ratio grows so slowly that the noise gets many chances to make an exceptional excursion. For Brownian friction, write $`\delta=p-1/2`$ and $`L=\log(1/\delta)`$. With both strengths fixed and positive, the [proof on pages 11–12](research/critical-limit/near-critical-kicks.pdf) gives, as δ decreases to zero,
+
+```math
+\frac{c^2}{2}\max(1,T)^{2\delta}-L+\frac12\log(4\pi L)
+\ \xrightarrow{\mathrm{law}}\ \mathrm{Gumbel}(0,1).
+```
+
+### Does the limit explain the curve?
+
+Near the Brownian threshold the chance of never turning is approximately $`\exp[-I_1(ca^\delta)]`$ for a kick at time a. The integral $`I_1`$ integrates an estimate of the exit rate over logarithmic time. It uses only the model parameters.
+
+![The dashed formula follows the numerical curve at p equal to 0.51. The largest sampled differences fall from 2.68 to 1.20 to 0.55 percentage points.](research/extreme-values/comparison.png)
+
+Across 91 sampled ages per curve, the largest absolute differences from the numerical solution were **2.68 percentage points at p = 0.51**, 1.20 at p = 0.503 and 0.55 at p = 0.501. At p = 0.51, the formula puts the median at about $`10^{38.37}`$, compared with $`10^{37.95}`$ from the solver. [See the calculation and its limits](research/extreme-values/README.md).
+
+### Local noise and long-term oscillations
 
 At $`p=3/4`$ the noise grows stronger on the local aging time scale, yet the spring eventually
 stops crossing equilibrium. Two different comparisons explain how this can happen.
 
-Write $`L=\varepsilon t^p`$ and $`\kappa=-k'/k=p\varepsilon t^{p-1}`$. For Brownian friction at
+Write $`Q=\varepsilon t^p`$ and $`\kappa=-k'/k=p\varepsilon t^{p-1}`$. For Brownian friction at
 fixed $`\varepsilon,\sigma>0`$ the two measures are
 
 | Time window | Relative noise measure | Change of scaling |
 |---|---|---|
 | One local aging time $`1/\kappa`$ | $`g=\sigma^2/(4\kappa)\propto t^{1-p}`$ | $`p=1`$ |
-| Since the start, relative to the total drop in log stiffness | $`h=\sigma^2t/L^2=4pg/L\propto t^{1-2p}`$ | $`p=1/2`$ |
+| Since the start, relative to the total drop in log stiffness | $`h=\sigma^2t/Q^2=4pg/Q\propto t^{1-2p}`$ | $`p=1/2`$ |
 
 At $`p=3/4`$, going from $`t=1`$ to $`t=10^4`$ multiplies $`g`$ by ten and divides $`h`$ by a hundred.
 At $`p=1/2`$, rare large Brownian excursions decide the outcome. Section 3 derives the scaling
@@ -149,11 +165,13 @@ pdflatex noisy-aging-spring.tex
 pdflatex noisy-aging-spring.tex
 ```
 
+The opening animation uses a separate Brownian boundary calculation. Throughout the median bracket, replacing the spring by that boundary changes the exact probability by less than $`3\times10^{-15}`$ (page 9). Numerical discretization, interpolation and the integrated-rate approximation have separate errors.
+
 For the near-critical and extreme-value calculations, follow the [research setup](research/critical-limit/README.md#reproduce-the-results), which also installs SciPy.
 
 ## Background and authorship
 
-Related last-exit results include [Karagodin and Lifshits on linear boundaries](https://arxiv.org/abs/2012.03222) and [Karagodin on nonlinear boundaries](https://arxiv.org/abs/2110.01046). The spring leads to a two-sided boundary whose shape changes with the exponent. The [extreme-value draft](research/extreme-values/README.md) explains why it needs its own argument.
+Related last-exit results include [Karagodin and Lifshits on linear boundaries](https://arxiv.org/abs/2012.03222) and [Karagodin on nonlinear boundaries](https://arxiv.org/abs/2110.01046). The spring leads to a two-sided boundary whose shape changes with the exponent. The [extreme-value analysis](research/extreme-values/README.md) explains why it needs its own argument.
 
 [Strogatz’s invitation](https://x.com/stevenstrogatz/status/2136297770785083759) and
 [follow-up on WKB](https://x.com/stevenstrogatz/status/2136321713956667539) give the context.

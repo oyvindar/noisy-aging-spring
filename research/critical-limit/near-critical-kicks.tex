@@ -45,26 +45,29 @@
 \pdfbookmark[1]{The result}{start}
 {\sffamily\bfseries\fontsize{25}{29}\selectfont How late can an aging spring turn back?\par}
 \vspace{4pt}
-{\sffamily\large\color{teal}Random friction near the oscillation threshold\par}
+{\sffamily\large\color{teal}A Gumbel limit near the oscillation threshold\par}
 \medskip
 
-With stiffness $e^{-t^{0.51}}$ and no friction, a kick from equilibrium after about $17.8$ never turns back. With unit Brownian friction, the estimated median cutoff is near $10^{38}$ in the same units. Define $T$ as the earliest kick time for which the velocity stays positive forever, varying the kick on one friction path.
+Kick a spring from equilibrium as it loses stiffness. Kick it late enough and it never turns back. For $k(t)=e^{-t^{0.51}}$ and no friction, late enough means after about $17.8$. With unit Brownian friction the estimated median time is near $10^{38}$ in the same units.
 
-\sect{Two competing time scales}
-For stiffness $e^{-\eps t^p}$ and Hurst index $H$, put $\de=p-H>0$ and fix $\eps,\sigma>0$. Balancing the typical noise $\sigma t^H$ against the drop $\eps t^p$ in log stiffness gives the scale $(\sigma/\eps)^{1/\de}$. This balance misses rare rises in the integrated friction. For every fixed $H\in(0,1)$ we obtain, almost surely as $\de\downarrow0$,
+On each realization of the noise, vary the time of the kick, always starting with positive velocity. Call the earliest time from which a kick never turns the \key{cutoff} $T$. A rare rise in the accumulated friction can turn a very late kick. As the stiffness exponent approaches the oscillation threshold, the number of chances for such a rise grows.
+
+\sect{The distribution near the threshold}
+Take $k(t)=e^{-\eps t^p}$, zero-mean Brownian friction of strength $\sigma$, and fix $\eps,\sigma>0$. Put $\de=p-\tfrac12>0$, $L=\log(1/\de)$ and $c=\eps/\sigma$. As $\de\downarrow0$,
 \[
  \boxed{\displaystyle
- \de\log(1\vee T)=\log(\sigma/\eps)
-           +\tfrac12\log\!\big(2\log(1/\de)\big)+o(1).}
+ \frac{c^2}{2}\max(1,T)^{2\de}-L+\frac12\log(4\pi L)
+ \ \xrightarrow{\ \mathrm{law}\ }\ G,\qquad
+ \Prob(G\le x)=e^{-e^{-x}} .}
 \]
-Here $1\vee T=\max(1,T)$ keeps the logarithm defined even at zero. For small $\de$, the spring has many opportunities to encounter an exceptional rise in the integrated friction. Even for $\sigma=\eps$, when the earlier scale equals one, the median cutoff grows faster than $\exp(C/\de)$ for every fixed $C$. The error above is on the scale of the displayed logarithm. Exponentiating it does not give a relative error bound for $T$.
+The logarithmic correction comes from the Gaussian tail. Pages 11--12 prove the limit using the exit rate of a diffusion. Keeping the integrated rate $I_1$ gives a practical approximation $\Prob(T\le a)\approx\exp[-I_1(ca^\de)]$. At $p=0.51$ and $\eps=\sigma=1$ it tracks the curve below to within 2.7 percentage points at all 91 sampled ages (page 13).
 
 \begin{center}
 \includegraphics[width=.94\linewidth]{median.png}
 \end{center}
-\captext{\textbf{An example at finite parameters.} At $p=0.51$ and $\sigma=\eps=1$, the triangles put every median between $10^{36}$ and $10^{43}$ (pages 6--8). The curve estimates the probability of no turn. Page 9 bounds the error from replacing the spring by a Brownian boundary problem. Page 10 checks the numerical solution.}
+\captext{\textbf{What is known at $p=0.51$ and $\eps=\sigma=1$?} The triangles put every median between $10^{36}$ and $10^{43}$ (pages 6--8). The teal curve estimates the no-turn probability by solving a Brownian boundary problem (pages 9--10). The dashed horizontal line marks one half.}
 
-\note{\small\textbf{Scope.} This working paper extends the \href{https://github.com/oyvindar/noisy-aging-spring}{noisy aging spring} model inspired by Steven Strogatz's challenge. The pathwise growth law and the finite Brownian bounds have separate proofs. The note was prepared with AI assistance and has not been independently reviewed.}
+\note{\small\textbf{Scope.} The Gumbel limit concerns Brownian friction. Pages 2--5 also give a pathwise growth law for fractional Brownian friction. This AI-assisted research note extends the \href{https://github.com/oyvindar/noisy-aging-spring}{noisy aging spring} inspired by Steven Strogatz's challenge. It has not been independently reviewed.}
 \newpage
 \topline{01 / MODEL}{What is being timed?}
 Let $B_H$ be standard fractional Brownian motion with $0<H<1$ and covariance
@@ -105,7 +108,7 @@ Dilate time by $t=\lambda r$ with $\lambda>1$. In the rescaled coordinate the st
  c=\eps/\sigma\ \longmapsto\ c\,\lambda^{p-H},\qquad
  \frac{d\log(c\lambda^{p-H})}{d\log\lambda}=p-H .
 \]
-At $p=H$ this ratio is unchanged by dilation. Just above $H$ it grows slowly. Balancing it against a typical fluctuation of size one gives the earlier scale. Page 3 controls the actual operator, including the integration factors, and pages 4--5 show why the appropriate comparison is with a maximum over many scales.
+At $p=H$ this ratio is unchanged by dilation. Just above $H$ it grows slowly. Balancing it against a typical fluctuation of size one gives the scale $(\sigma/\eps)^{1/\de}$. Page 3 controls the actual operator, including the integration factors, and pages 4--5 show why the appropriate comparison is with a maximum over many scales.
 
 \newpage
 \topline{02 / LOGARITHMIC TIME}{Why a large rise matters}
@@ -136,7 +139,7 @@ Almost surely, oscillations of $B_H$ on all windows $[j,j+3]$, $j=0,1,\ldots$, a
 The factors $1\pm L^{-2}$ absorb the cost of replacing the minimum and of requiring a whole rectangle where the kernel is large. The extra delay $L^2$ changes the boundary by a factor $\exp(\de L^2)=1+o(1/L)$, enough precision for the growth estimate below. Neither implication requires a path with a differentiable velocity.
 \newpage
 \topline{03 / PROBABILITY ESTIMATES}{How many chances does the noise get?}
-Let $\Psi$ denote the standard normal upper tail. Only two bounds are needed for the growth law. The first prevents the rise from being too large on a unit interval in log time. The second ensures a large rise somewhere among many separated sample times.
+Let $\phi$ and $\Psi$ denote the standard normal density and upper tail. Only two bounds are needed for the growth law. The first prevents the rise from being too large on a unit interval in log time. The second ensures a large rise somewhere among many separated sample times.
 
 \sect{A bound for one interval}
 For $0\le s,v\le 1$, put $X(s,v)=e^{-Hs}(B_H(e^s)-B_H(ve^s))$. Then $Y(s)=\max_v X(s,v)$, and $\operatorname{Var}X(s,v)=(1-v)^{2H}\le1$. Stationary increments and the triangle inequality in $L^2$ give
@@ -170,7 +173,7 @@ At $N$ times spaced at least $d$ apart, let $C$ count the values of $Z$ exceedin
 Indeed, the covariance of two exceedance indicators is $O(|\rho|)$ for a Gaussian pair of correlation $|\rho|\le1/2$, uniformly in $z$. Differentiating their joint upper tail in $\rho$ gives the bivariate density at $(z,z)$, which is bounded there. This identity follows by integrating $\partial_\rho f_\rho=\partial_1\partial_2 f_\rho$ over the upper quadrant.
 \newpage
 \topline{04 / PATHWISE GROWTH}{Locating the cutoff on a single noise path}
-Fix $H\in(0,1)$ and $\eps,\sigma>0$. Couple all powers $p=H+\de$ by using one $B_H$. Recall $L=\log(1/\de)$ and $c=\eps/\sigma$. We prove the sharper form of the result on page 1,
+Fix $H\in(0,1)$ and $\eps,\sigma>0$. Couple all powers $p=H+\de$ by using one $B_H$. Recall $L=\log(1/\de)$ and $c=\eps/\sigma$. For all such Hurst indices we prove
 \[
  \boxed{\displaystyle W_\de:=\frac{c^2}{2}(1\vee T_\de)^{2\de}
             = L+O(\log L)\quad\text{almost surely}.}
@@ -197,7 +200,11 @@ The count bound on page 4 makes the probability of no sample above $z$ at most
 $O(L^{7/2-A}+e^{2L-\alpha L^2})$. This too is summable. The second implication on page 3 and Borel--Cantelli therefore give $T_{\de_n}>a_-$ eventually.
 
 \sect{Filling in all intermediate powers}
-Between consecutive $\de_n$, bracket $\log(1\vee T_\de)$ by monotonicity from page 2. The relative change in $\de$ is $O(1/L)$ and $\de_n\log(1\vee T_{\de_n})=O(\log L)$. Thus the extra error in $\log W_\de$ is $O(\log L/L)$, which gives the claimed result and the formula on page 1. This argument determines growth on a logarithmic scale. It does not specify a limiting distribution for the fluctuations.
+Between consecutive $\de_n$, bracket $\log(1\vee T_\de)$ by monotonicity from page 2. The relative change in $\de$ is $O(1/L)$ and $\de_n\log(1\vee T_{\de_n})=O(\log L)$. Thus the extra error in $\log W_\de$ is $O(\log L/L)$, which gives the claimed result. Taking logarithms gives
+\[
+ \de\log(1\vee T_\de)=\log(\sigma/\eps)+\tfrac12\log(2L)+o(1).
+\]
+This controls a scaled logarithm. Dropping the error at $\de=0.01$, $c=1$ would suggest $10^{48.21}$, far above the estimated median. The distributional calculation on pages 11--13 explains the missing correction.
 \newpage
 \topline{05 / BROWNIAN BOUNDS}{Finite bounds for Brownian friction}
 This section takes $H=1/2$ and $0<\de<1/2$. We now work directly at fixed parameters, without using the growth law. For a deterministic $a\ge e^2$, let
@@ -333,7 +340,11 @@ As a separate numerical check, solve for the three walls $1,1\pm\eta_a$ on all 9
 \sect{Without friction}
 For $k(t)=e^{-t^{0.51}}$, let $w$ tend to one at infinity with $w'(\infty)=0$. The integral equation $w(t)=1-\int_t^\infty (v-t)k(v)w(v)\dd v$ is a contraction on bounded functions on a sufficiently late tail. Truncating at $R$ gives $w(R)=1$, $w'(R)=0$ and converges uniformly on that tail (extend by one past $R$), then on compact intervals by continuous dependence.
 
-At and after the last zero $z$, $w'(t)=\int_t^\infty kw>0$. An earlier kick $x$ that never turned would have $x(z)>0$, so the constant $wx'-w'x$ would be negative at $z$. Yet $0<x(t)=O(t)$, $x'$ decreases to a nonnegative limit and $tw'(t)\to0$, a contradiction. Thus $z$ is the cutoff. We locate it by integrating backwards to the first zero.
+There is a positive zero. Otherwise $w>0$ on $(0,\infty)$ and the square completion on page 2 with $q=w'/w$ implies $\int kX^2\le\int(X')^2$ for $X(t)=\min(t,4)$. But the left side is at least $e^{-4^{0.51}}\int_2^4 t^2\dd t+64 e^{-8^{0.51}}>4$, the right side. Since $w\to1$, a last zero $z$ exists.
+
+For $t\ge z$, $w'(t)=\int_t^\infty kw>0$. An earlier kick $x$ that never turned would have $x(z)>0$, so the constant $wx'-w'x$ would be negative at $z$. Yet $x(t)=O(t)$, $x'$ decreases to a nonnegative limit and $tw'(t)\to0$, a contradiction.
+
+For a kick at $a\ge z$ the same constant equals $w(a)x'(a)\ge0$, whereas at a first turn it would be $-w'x<0$. So no kick from $z$ on ever turns. We find $z$ by integrating backwards to the first zero.
 \begin{center}
 \begin{tabular}{rrrrr}
 \toprule
@@ -367,9 +378,105 @@ Cells & Max step & $B$ & $S_{10^{30}}(1)$ & $S_{10^{48}}(1)$ & $\log_{10}$ estim
 
 
 \sect{How to reproduce the animation}
-Run \texttt{verify.py} for the one-sided sums, \texttt{ou\_check.py} for the table, \texttt{compare.py} for the wall shifts and quiet cutoff, and \texttt{plot.py} for the figure and bridge check. The script \texttt{animate.py} interpolates the saved curve linearly in $\log_{10}a$ and uses FFmpeg. The moving percentage is a numerical estimate. Shading marks the bracket for the median derived on page 8.
+Run \texttt{ou\_check.py} for the table, \texttt{compare.py} for the wall shifts and quiet cutoff, and \texttt{plot.py} for the figure and bridge check. The script \texttt{animate.py} interpolates the saved curve in $\log_{10}a$ and renders it with FFmpeg.
 \newpage
-\topline{10 / CONTEXT}{A last exit in logarithmic time}
+\topline{10 / EXTREME VALUES}{Following the first eigenfunction as the wall moves}
+Page 7 pays a separate survival penalty at the start of every block. For a widening interval we can carry the first eigenfunction from one block to the next. This gives a sharper lower bound for the Gumbel limit. It leaves the finite certificate on page 8 independent of this refinement.
+
+\sect{The eigenfunctions are ordered}
+Let $f_z$ be the positive first Dirichlet eigenfunction from page 7, normalized by $f_z(0)=1$ and extended by zero outside $(-z,z)$. Symmetry and simplicity give $f_z'(0)=0$. With $\rho(x)=e^{-x^2/2}$,
+\[
+ (\rho f_z')'=-2\lambda(z)\rho f_z .
+\]
+Thus $f_z$ decreases on $[0,z]$ and $0\le f_z\le1$. For $b\ge z$ the Rayleigh principle gives $\lambda(b)\le\lambda(z)$. On $[0,z)$,
+\[
+ \big[\rho(f_b'f_z-f_z'f_b)\big]'
+   =2(\lambda(z)-\lambda(b))\rho f_z f_b\ge0 .
+\]
+The bracket vanishes at zero, so $f_b/f_z$ is nondecreasing there and starts at one. By symmetry and zero extension $f_b\ge f_z$ everywhere.
+
+\sect{Only the initial overlap is needed}
+Let $K_z(h)$ be the killed OU semigroup extended by zero. For successive increasing levels $z_0,\ldots,z_{n-1}$ over blocks of length $h$, stationarity gives survival probability
+\[
+ \langle 1,K_{z_0}(h)\cdots K_{z_{n-1}}(h)1\rangle_\pi
+ \ \ge\ \exp\!\left(-h\sum_i\lambda(z_i)\right)\int f_{z_0}\dd\pi .
+\]
+Indeed, replace the final one by $f_{z_{n-1}}$. Each semigroup preserves order and maps its own eigenfunction to $e^{-h\lambda(z)}f_z$. At each interface replace the eigenfunction by the smaller one to its left. For the wall $u e^{\de s}$ take left endpoints, which only lower survival. Use $\lambda\le1/M_2$, refine on a fixed horizon and then let the horizon tend to infinity. This proves
+\[
+ \boxed{\displaystyle P_\de(u)\ge A(u)e^{-I_2(u)},\qquad A(u)=\int f_u\dd\pi.}
+\]
+
+\sect{Bounding the initial loss}
+Integrating the differential equation twice with $f_u\le1$ gives $1-f_u(x)\le\lambda(u)M_1(|x|)$ inside the interval. Page 7 gives $\int_{-u}^u M_1(|x|)\dd\pi=M_1(u)D(u)-M_2(u)$, where $D(u)=1-2\Psi(u)$. Hence
+\[
+ A(u)\ge D(u)-\frac{M_1(u)D(u)-M_2(u)}{M_2(u)}
+       =1-D(u)\left(\frac{M_1(u)}{M_2(u)}-1\right).
+\]
+For large $u$, $M_j(u)\sim1/(u\phi(u))$ by l'H\^opital's rule, with $\phi$ the standard normal density. Since $D-D^2\le2\Psi$, Mills' inequality gives $M_1(u)-M_2(u)=O(\log u)$. Thus $1-A(u)=O(u\phi(u)\log u)$.
+\newpage
+\topline{11 / LIMIT LAW}{From the integrated exit rate to Gumbel}
+Write $J_j(u)=\de I_j(u)=\int_u^\infty dz/(zM_j(z))$ and $V_\de=c(1\vee T_\de)^\de$. For fixed $\eps,\sigma>0$ and any fixed $K>0$, we prove as $\de\downarrow0$ that
+\[
+ \boxed{\displaystyle\sup_{|x|\le K}
+ \left|\Prob\{-\log I_1(V_\de)\le x\}-e^{-e^{-x}}\right|
+        =O_K(\de L\log L).}
+\]
+Constants may also depend on the strengths. All estimates below are uniform in this window.
+
+\sect{Locate the kick time}
+Choose the unique large $u$ with $J_1(u)=\de e^{-x}$. Indeed $J_1$ decreases continuously to zero. By page 11, $J_j(u)\sim\Psi(u)\sim\phi(u)/u$. Taking logarithms first gives $u^2\sim2L$, then
+\[
+ u^2/2=L-\tfrac12\log(4\pi L)+x+o(1),\qquad
+ u\phi(u)=O_K(\de L).
+\]
+Eventually $u>c$. Put $a=(u/c)^{1/\de}$, so the probability in the box equals $F(a)$. Since $\log a\sim(\log L)/(2\de)$, both $\eta_a$ and $E_a$ on page 6 decay faster than any power of $\de$. For $v_\pm=u(1\pm\eta_a)$, the identity $d\log J_1(z)/d\log z=-1/(M_1(z)J_1(z))\sim-z^2$ gives $I_1(v_\pm)=e^{-x}+o(\de)$.
+
+\sect{Lower bound}
+Put $v=v_-$. For every $z\ge v$, page 11 bounds $M_1(z)/M_2(z)-1$ by $O(v\phi(v)\log v)$, since $z\phi(z)\log z$ eventually decreases. Integration gives $I_2(v)=I_1(v)(1+O_K(\de L\log L))$. Also $1-A(v)=O_K(\de L\log L)$ and $\Psi(v)=O_K(\de)$. Thus pages 6 and 11 give
+\[
+ F(a)\ge A(v)e^{-I_2(v)}-4\Psi(v)\ge e^{-e^{-x}}-O_K(\de L\log L).
+\]
+
+\sect{Upper bound}
+Put $v=v_+$, $z(s)=ve^{\de s}$, $b(s)=z(s)(1+e^{-s})^p$ and $r=1/M_1$. Drop $s<0$ in the upper comparison on page 6. On each finite block use the maximum of $b$ and the semigroup norm from page 7. Refining and extending the horizon gives $F(a)\le\exp(-\int_0^\infty r(b(s))\dd s)+E_a$. The loss from $I_1(v)=\int_0^\infty r(z(s))\dd s$ is nonnegative. Up to $s=\log L$ it is at most $r(v)\log L=O_K(\de L\log L)$. Beyond this time use
+\[
+ |t r'(t)|=\frac{t D(t)}{\phi(t) M_1(t)^2}=O(t^3\phi(t))=O_K(\de L^2)
+ \quad(t\ge v),\qquad \log(b(s)/z(s))\le p e^{-s}.
+\]
+Integration costs $O_K(\de L)$ more. This proves the stated error estimate. Finally the test levels for $x\pm h$ bracket $L-\frac12\log(4\pi L)+x$ on the $u^2/2$ scale for any fixed $h>0$ and small enough $\de$. Letting $h\downarrow0$ proves the limit on page 1.
+\newpage
+\topline{12 / FINITE COMPARISON}{Does the limit explain the numerical curve?}
+For a kick at time $a$, evaluate the Gumbel distribution at $x=-\log I_1(ca^\de)$. This gives a prediction at the same kick time as the numerical solution, with no fitted constants,
+\[
+ \widehat F(a)=\exp[-I_1(ca^\de)],\qquad
+ I_1(u)=\frac1\de\int_u^\infty\frac{\dd z}{z M_1(z)}.
+\]
+Page 12 controls its error on bounded ranges of $x$ as $\de$ decreases. At fixed parameters we can compare it directly with the moving-wall calculation on page 10.
+
+\begin{center}
+\includegraphics[width=\linewidth]{comparison.png}
+\end{center}
+\captext{\textbf{Left.} The teal line is the numerical Brownian survival probability at $p=0.51$. The dashed line uses only the integral above. \textbf{Right.} At each age subtract the formula from the numerical probability. Using the latter as horizontal coordinate aligns the three transitions. Markers show the largest absolute differences on the original grids.}
+
+\sect{How close are the two calculations?}
+Take $\eps=\sigma=1$ and 91 equally spaced values of $\log_{10}a$ in each range. For the first row we use the actual samples of the animation. The table gives the largest absolute difference in percentage points (pp).
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$\de$ & Range of $\log_{10}a$ & Peak $\log_{10}a$ & 256 cells (pp) & Local refinement (pp)\\
+\midrule
+$0.010$ & $15$--$60$   & $41.50$  & 2.678 & 2.676\\
+$0.003$ & $80$--$230$  & $158.33$ & 1.204 & 1.200\\
+$0.001$ & $300$--$750$ & $515.00$ & 0.552 & 0.544\\
+\bottomrule
+\end{tabular}
+\end{center}
+Use $B=9$ and maximum time step $0.06$. Around each original peak, halve the log-age spacing over four grid intervals and recompute nine points with 512 cells and maximum step $0.03$. These are sampled discrepancies against a numerical solution. They give no continuous error certificate. The faster bound $O_K(\de L\log L)=o(\sqrt{\de L})$ follows separately on page 12.
+
+\sect{What this means for the median}
+At $\de=0.01$, the integral gives $\log_{10}a=38.37$ at probability one half, compared with $37.95$ from the numerical solution. A small probability gap can still move the median by a factor of about $2.6$. The rigorous bracket on page 8 is independent of both estimates. Run \texttt{curves.py} and \texttt{overlay.py} in \texttt{research/extreme-values} to reproduce the comparison.
+\newpage
+\topline{13 / CONTEXT}{A last exit in logarithmic time}
 A late turn requires an unusually large rise of the integrated friction. In logarithmic time, the event on page 6 asks whether a stationary diffusion ever leaves a widening interval. Near $p=1/2$ its width grows slowly, so a rare exit at any one time can be likely over the whole future.
 
 \sect{Related results on extremes}
@@ -377,8 +484,8 @@ Karagodin and Lifshits [4] obtained a Gumbel limit for the last exit of a statio
 
 Our question has two sides, since the rise has the law of the absolute value of a Brownian motion. The wall $u e^{\de s}(1+e^{-s})^p$ changes shape with $\de$, whereas [5] scales a fixed function by a small coefficient. Even the exponential tail has a second-to-first derivative ratio tending to $\de$ for fixed $\de$, outside the decay condition in [5]. We use neither theorem to justify the spring inequalities.
 
-\sect{What remains to check}
-The pathwise growth law on page 5 allows fluctuations of order $\log L$ in $W_\de$. The Brownian bounds on pages 6--7 are more precise. The separate extreme-value draft examines fluctuations of order one after centering and proposes a Gumbel limit for $H=1/2$. For other Hurst indices the reflected Brownian identity and the OU exit calculation are unavailable in this form. This note makes no claim about the corresponding fluctuation law.
+\sect{What is still open?}
+The limit on page 1 fixes the two strengths and varies the exponent. The exact law in [1] at $p=1$, $\sigma^2=2\eps$ concerns different parameters and has an atom at zero. Here the error estimate on page 12 holds on bounded ranges of the Gumbel coordinate. Its optimal order and a bound uniform in the far tails remain open in this project. For $H\ne1/2$, the reflected Brownian identity and the OU calculation are unavailable in this form. The pathwise result on page 5 leaves the fractional fluctuation law unresolved.
 \sect{Background}
 {\small
 \newcommand{\entry}[2]{\par\noindent\hangindent=2em\hangafter=1\makebox[2em][l]{\textbf{[#1]}}#2\par}
